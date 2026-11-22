@@ -19,7 +19,7 @@ Extracted from an application that runs sixty of them.
 Requirements
 ------------
 
-- PHP ^8.5
+- PHP ^8.6
 - Symfony ^7.4 || ^8.0
 
 Suggested, and what each unlocks:
