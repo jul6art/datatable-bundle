@@ -7,6 +7,7 @@ import { getRegisteredRenderers } from '../renderers';
 import { select2Language } from '../select2-language';
 import { ajaxQuery, resolveOrderKey } from '../select2-config';
 import { installActionsDropdown } from '../services/dropdown';
+import { bulkInputMarkup, confirmDialogIcon } from '../services/confirm-dialog.js';
 import { evaluateCondition } from '../services/condition';
 import { feedMatchesCollection, feedTargetsRow, isOrganizationFeedTopic } from '../services/feed-topic';
 import { openPreviewSheet, closePreviewSheet } from '../services/preview-sheet';
@@ -3726,6 +3727,7 @@ export default class extends Controller {
 
         this._showBulkConfirmDialog({
             variant: action.variant || 'danger',
+            icon:    action.icon ? this.getFaIcon(action.icon) : '',
             title:   this._bulkModalText(action, 'title', count),
             message: this._bulkModalText(action, 'message', count),
             confirm: this._bulkModalText(action, 'confirm', count),
@@ -3747,18 +3749,12 @@ export default class extends Controller {
         });
     }
 
-    _showBulkConfirmDialog({ variant, title, message, confirm, cancel, onConfirm, onCancel, input = null }) {
+    _showBulkConfirmDialog({ variant, icon = '', title, message, confirm, cancel, onConfirm, onCancel, input = null }) {
         const iconBg = {
             danger:  'bg-red-100 dark:bg-red-900/40',
             warning: 'bg-amber-100 dark:bg-amber-900/40',
             primary: 'bg-accent-100 dark:bg-accent-900/40',
         }[variant] || 'bg-red-100 dark:bg-red-900/40';
-
-        const iconColor = {
-            danger:  'text-red-600',
-            warning: 'text-amber-600',
-            primary: 'text-accent-600',
-        }[variant] || 'text-red-600';
 
         const btnClass = {
             danger:  'btn-danger',
@@ -3773,7 +3769,7 @@ export default class extends Controller {
             <div class="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-200 dark:border-slate-700">
                 <div class="flex items-start gap-4">
                     <div class="${iconBg} rounded-full p-2.5 flex-shrink-0">
-                        <i class="fa-solid fa-triangle-exclamation text-xl ${iconColor}"></i>
+                        ${confirmDialogIcon(variant, icon)}
                     </div>
                     <div class="flex-1 min-w-0">
                         ${title ? `<h3 class="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">${this._escAttr(title)}</h3>` : ''}
@@ -3799,7 +3795,8 @@ export default class extends Controller {
             const field = overlay.querySelector('[data-bulk-input]');
             if (field) {
                 if (!field.value) {
-                    field.classList.add('ring-2', 'ring-red-400');
+                    // The select is hidden behind Select2: the ring goes on what is shown.
+                    (field.parentElement.querySelector('.select2-selection') || field).classList.add('ring-2', 'ring-red-400');
 
                     return;
                 }
@@ -3812,21 +3809,9 @@ export default class extends Controller {
         document.body.appendChild(overlay);
     }
 
-    /** Renders the optional picker (owner select) inside the bulk dialog. */
+    /** Renders the optional picker (owner select) inside the bulk dialog — a Select2, cf. `services/confirm-dialog.js`. */
     _bulkInputMarkup(input) {
-        const opts = (input.options || [])
-            .map(o => `<option value="${this._escAttr(String(o.value))}">${this._escAttr(String(o.label))}</option>`)
-            .join('');
-
-        return `
-            <div class="mt-4">
-                ${input.label ? `<label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">${this._escAttr(input.label)}</label>` : ''}
-                <select data-bulk-input class="form-control w-full">
-                    <option value="">${this._escAttr(input.placeholder || '—')}</option>
-                    ${opts}
-                </select>
-            </div>
-        `;
+        return bulkInputMarkup(input, this.t('datatable.bulk.choose'));
     }
 
     _bulkModalText(action, key, count) {
