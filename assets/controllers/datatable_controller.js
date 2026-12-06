@@ -3632,7 +3632,16 @@ export default class extends Controller {
         if (!bar) {
             bar = this._buildBulkBar();
             container.prepend(bar);
+            // On a wide screen the bar lies OVER the toolbar it replaces while a selection lasts (3.6): inserted above
+            // it, it pushed every row down by its height, and the next click landed one row off.
+            container.classList.add('dt-bulk-bar-host');
         }
+
+        // Exactly the toolbar's height, so nothing of it shows under the bar.
+        const toolbar = (this.element.closest('.dt-container') || container).querySelector('.dt-layout-row');
+        bar.style.setProperty('--dt-bulk-bar-height', toolbar ? `${toolbar.offsetHeight}px` : '');
+        // An open row menu belongs to a row that may just have moved: it closes with the selection change.
+        document.querySelectorAll('.dt-dropdown-menu').forEach(menu => menu.classList.add('hidden'));
 
         bar.classList.remove('hidden');
         bar.querySelector('[data-bulk-count]').textContent =

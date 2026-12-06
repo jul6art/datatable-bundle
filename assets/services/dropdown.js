@@ -41,6 +41,11 @@ export function installActionsDropdown() {
 
     window._startDtDropdownTracking = (btn, menu) => {
         const tick = () => {
+            // A redraw replaces the row: its button leaves the page, and a menu tracking it stayed where it was,
+            // detached from any row (3.6). It closes instead.
+            if (!btn.isConnected) {
+                menu.classList.add('hidden');
+            }
             if (menu.classList.contains('hidden')) {
                 window._dtDropdownRaf = null;
                 return;
@@ -81,5 +86,16 @@ export function installActionsDropdown() {
         if (!event.target.closest('.dt-dropdown')) {
             document.querySelectorAll('.dt-dropdown-menu').forEach(m => m.classList.add('hidden'));
         }
+    });
+
+    // Escape closes an open menu and gives the focus back to its ⋮ button (3.6).
+    document.addEventListener('keydown', (event) => {
+        if ('Escape' !== event.key) return;
+
+        const open = document.querySelector('.dt-dropdown-menu:not(.hidden)');
+        if (!open) return;
+
+        open.classList.add('hidden');
+        open.parentElement?.querySelector('[data-dt-dropdown-toggle]')?.focus();
     });
 }
