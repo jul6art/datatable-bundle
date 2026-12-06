@@ -333,6 +333,22 @@ table.ssr-datatable td.ssr-col-right {
 }
 
 /*
+ * On a wide screen the bar lies OVER the toolbar it replaces while a selection lasts (3.6): inserted above the table,
+ * it pushed every row down by its 47 px, and the next click landed one row off. Its height is the toolbar's, measured
+ * by the controller. Below 1024px it is fixed at the foot of the screen (below).
+ */
+@media (min-width: 1025px) {
+    .dt-bulk-bar-host {
+        position: relative;
+    }
+
+    .dt-bulk-bar-host > .dt-bulk-bar {
+        @apply absolute inset-x-0 top-0 z-[5];
+        min-height: var(--dt-bulk-bar-height, auto);
+    }
+}
+
+/*
  * Below 1024px a row is ticked on its card, down a long list, and the bar sat above the first card:
  * the tenth tick changed a count nobody could see (2.13.2). There, the bar follows the screen at its
  * foot — opaque, the cards scroll under it — and the card list keeps room for it while it shows
