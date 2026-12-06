@@ -51,6 +51,17 @@ final class CardBulkSelectionSourceTest extends TestCase
     }
 
     /** A row ticked on one side is ticked on the other: one selection, every box synchronised from it. */
+    /**
+     * The boxes take the accent colour without @tailwindcss/forms: `text-accent-600` alone left a native checkbox in
+     * the browser's blue (audit of 2026-12-06), `accent-color` is what a native box reads.
+     */
+    public function testTheBoxesTakeTheAccentColour(): void
+    {
+        $css = (string) file_get_contents(\dirname(__DIR__, 2).'/assets/styles/datatable.css');
+
+        self::assertMatchesRegularExpression('/\.dt-card-select-all__box \{\s*@apply[^;]*\baccent-accent-600\b/', $css);
+    }
+
     public function testEveryBoxShowsTheSameSelection(): void
     {
         $sync = self::method('_syncBulkBoxes');
