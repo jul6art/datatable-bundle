@@ -130,6 +130,18 @@ table[data-datatable-pending]:not([class~="panel"] table)::after {
     @apply w-full justify-center;
 }
 
+/*
+ * ⚠️ **The table row of the layout is flush** (3.7). Responsive decides which columns fit by comparing their minimum
+ * widths with the width of `.dt-container` — and the `px-4` of `.dt-layout-row` took 2 × 16 px off the table's room
+ * without telling it. A table of 962 px « fitted » in 974 px and ran 20 px out of a 942 px card, its actions column
+ * scrolled out of view. Flush, the table has exactly the width Responsive measures; its cells keep their own padding,
+ * and its rule lines now run from edge to edge of the card, as admin-bundle's flush `.panel` already intended.
+ * Guarded by `FilterRowWidthSourceTest`.
+ */
+.dt-layout-row.dt-layout-table {
+    @apply px-0;
+}
+
 /* ── Top controls ────────────────────────────────────── */
 
 .dt-length {
@@ -522,6 +534,29 @@ table.dataTable > tbody > tr.child span.dtr-data {
  */
 table.dataTable thead tr.dt-filter-row th {
     @apply normal-case font-normal tracking-normal text-sm text-slate-700 dark:text-slate-200;
+}
+
+/*
+ * ⚠️ **A filter adds no width of its own to its column** (3.7). Responsive sizes the columns on a clone of the header
+ * row and the body rows; this row is appended after initialisation and is not in that clone. A date-range filter of
+ * 157 px therefore widened its column behind Responsive's back, and the table ran out of its card. `width: 0` takes
+ * the filter out of the column's minimum width, `min-width: 100%` stretches it over the column once laid out.
+ * `!important` beats the inline `width: 100%` Select2 writes on its container.
+ */
+.dt-filter-row th > .dt-filter-daterange,
+.dt-filter-row th > .select2-container {
+    width: 0 !important;
+    min-width: 100%;
+}
+
+/*
+ * The floor a filter needs to stay legible, on the column TITLE — the one cell of the column Responsive measures
+ * (it clones the title with its content, and resets only the `<th>`'s own `width` and `min-width`). The controller
+ * marks the titles of the filtered columns (`_markFilteredColumns()`). 7rem leaves a select filter room for a label
+ * like « Emplacement » beside its arrow.
+ */
+table.dataTable thead th.dt-column--filtered .dt-column-header {
+    min-width: 7rem;
 }
 
 /* Filtre plage de dates : UN SEUL champ. Deux inputs empilés doublaient la
