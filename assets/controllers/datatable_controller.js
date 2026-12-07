@@ -9,6 +9,7 @@ import { ajaxQuery, resolveOrderKey } from '../select2-config';
 import { installActionsDropdown } from '../services/dropdown';
 import { bulkInputMarkup, confirmDialogIcon } from '../services/confirm-dialog.js';
 import { evaluateCondition } from '../services/condition';
+import { isBulkSelectable } from '../services/bulk-selectable.js';
 import { feedMatchesCollection, feedTargetsRow, isOrganizationFeedTopic } from '../services/feed-topic';
 import { openPreviewSheet, closePreviewSheet } from '../services/preview-sheet';
 import { escapeHtml, escapeAttr, encodePathSegment, safeUrlPath } from '../services/escape';
@@ -2991,8 +2992,10 @@ export default class extends Controller {
                 searchable: false,
                 responsivePriority: 1,
                 className: 'dt-bulk-checkbox-col',
+                // ⚠️ A row no bulk action applies to gets a DISABLED box (3.6.2, `isBulkSelectable()`): ticked, every
+                // gesture skipped it in silence. Select-all leaves it out.
                 render: (data, type, row) =>
-                    `<input type="checkbox" class="dt-bulk-select-row" data-id="${escapeAttr(row.id)}" aria-label="${this._escHtml(this.t('datatable.bulk.select_row'))}">`,
+                    `<input type="checkbox" class="dt-bulk-select-row" data-id="${escapeAttr(row.id)}" aria-label="${this._escHtml(this.t('datatable.bulk.select_row'))}"${this._isBulkSelectable(row) ? '' : ' disabled'}>`,
             });
         }
 
@@ -3569,7 +3572,7 @@ export default class extends Controller {
         if (selectAll && !selectAll.dataset.bulkBound) {
             selectAll.dataset.bulkBound = 'true';
             selectAll.addEventListener('change', () => {
-                const ids = [...container.querySelectorAll('.dt-bulk-select-row')].map((cb) => cb.dataset.id);
+                const ids = [...container.querySelectorAll('.dt-bulk-select-row:not(:disabled)')].map((cb) => cb.dataset.id);
                 this._toggleBulkRows(ids, selectAll.checked);
             });
         }
@@ -3604,7 +3607,8 @@ export default class extends Controller {
             const selectAll = container.querySelector(all);
             if (!selectAll) return;
 
-            const rowBoxes = [...container.querySelectorAll(row)];
+            // Only the boxes that can be ticked: a disabled one would keep « all » from ever being reached.
+            const rowBoxes = [...container.querySelectorAll(`${row}:not(:disabled)`)];
             const checkedCount = rowBoxes.filter(cb => cb.checked).length;
             selectAll.checked = rowBoxes.length > 0 && checkedCount === rowBoxes.length;
             selectAll.indeterminate = checkedCount > 0 && checkedCount < rowBoxes.length;
@@ -4135,12 +4139,17 @@ export default class extends Controller {
     }
 
     /** A card's box, or the « select all » above them, ticked. */
+    /** One bulk action at least applies to the row (3.6.2) — see `services/bulk-selectable.js`. */
+    _isBulkSelectable(row) {
+        return isBulkSelectable(this._bulkActions, row, (condition, candidate) => this.evaluateCondition(condition, candidate));
+    }
+
     _onCardBoxChange(event) {
         const box = event.target;
         if (box.classList.contains('dt-card-select')) {
             this._toggleBulkRows([box.dataset.id], box.checked);
         } else if (box.classList.contains('dt-card-select-all__box')) {
-            const ids = [...this._cardContainer.querySelectorAll('.dt-card-select')].map((cb) => cb.dataset.id);
+            const ids = [...this._cardContainer.querySelectorAll('.dt-card-select:not(:disabled)')].map((cb) => cb.dataset.id);
             this._toggleBulkRows(ids, box.checked);
         }
     }
@@ -4209,7 +4218,7 @@ export default class extends Controller {
         // 1024px that column is not shown, and a bulk action could only be run from a desktop.
         const id = String(row?.id ?? '');
         const bulkHtml = this._bulkActions.length > 0 && '' !== id
-            ? `<input type="checkbox" class="dt-card-select" data-id="${this._escAttr(id)}" aria-label="${this._escAttr(this.t('datatable.bulk.select_row'))}"${this._bulkSelection.has(id) ? ' checked' : ''}>`
+            ? `<input type="checkbox" class="dt-card-select" data-id="${this._escAttr(id)}" aria-label="${this._escAttr(this.t('datatable.bulk.select_row'))}"${this._bulkSelection.has(id) ? ' checked' : ''}${this._isBulkSelectable(row) ? '' : ' disabled'}>`
             : '';
 
         // Soft-deleted rows get the same red treatment as the desktop
