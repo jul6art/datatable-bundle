@@ -56,6 +56,28 @@ final class FilterRowWidthSourceTest extends TestCase
         self::assertMatchesRegularExpression('/_markFilteredColumns\(\)[\s\S]{0,1200}responsive\??\.recalc\(\)/', $controller, 'Responsive n\'est plus recalculé une fois les colonnes filtrées marquées.');
     }
 
+    /**
+     * DataTables only watches its container when the table has a `width` attribute or scrolls, and the controller sets
+     * `autoWidth: false`: narrowed from 1,440 to 1,280 px without a reload, a table kept every column and ran out of
+     * its card (1,124 px in 974) until `responsive.recalc()` was called. The controller watches the container itself.
+     */
+    public function testResponsiveIsToldWhenTheTablesRoomChanges(): void
+    {
+        $controller = self::file('assets/controllers/datatable_controller.js');
+
+        self::assertMatchesRegularExpression('/this\._containerObserver = new ResizeObserver\([\s\S]{0,800}responsive\?\.recalc\(\)/', $controller, 'Rien ne prévient Responsive quand la place de la table change.');
+        self::assertStringContainsString('this._containerObserver.observe(this.dataTable.table().container())', $controller);
+        self::assertMatchesRegularExpression('/disconnect\(\) \{[\s\S]{0,2000}this\._containerObserver\?\.disconnect\(\)/', $controller, 'L\'observateur survit au contrôleur.');
+
+        // ⚠️ Building the table wraps the `<table>`, so Stimulus disconnects then reconnects the controller: the
+        // reconnection must install the watchers again — the window listener died there too, before 3.7.
+        self::assertMatchesRegularExpression(
+            '/if \(this\.element\.dataset\.datatableInitialized\) \{[^}]*this\._installResizeWatchers\(\);/',
+            $controller,
+            'La reconnexion qui suit la construction de la table ne réinstalle pas la surveillance de sa largeur.',
+        );
+    }
+
     public function testAnEmptySelectFilterReservesRoomForItsArrowOnly(): void
     {
         self::assertMatchesRegularExpression(

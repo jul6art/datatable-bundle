@@ -144,6 +144,7 @@ export default class extends Controller {
         if (this.element.dataset.datatableInitialized) {
             this._wireReorderClick();
             this._subscribeMercure();
+            this._installResizeWatchers();
             return;
         }
 
@@ -212,6 +213,12 @@ export default class extends Controller {
         if (this._resizeRaf) {
             cancelAnimationFrame(this._resizeRaf);
             this._resizeRaf = null;
+        }
+        this._containerObserver?.disconnect();
+        this._containerObserver = null;
+        if (this._containerRaf) {
+            cancelAnimationFrame(this._containerRaf);
+            this._containerRaf = null;
         }
     }
 
@@ -1517,6 +1524,18 @@ export default class extends Controller {
         this.dataTable.on('responsive-resize.dt draw.dt column-visibility.dt', () => {
             this._syncFilterRowVisibility();
         });
+        this._installResizeWatchers();
+    }
+
+    /**
+     * The two watchers of the table's room (3.7): installed at the boot AND again at the reconnection that follows it —
+     * building the table wraps the `<table>`, Stimulus disconnects then reconnects the controller, and `disconnect()`
+     * removes both. Before 3.7 the window listener died there and was never put back.
+     */
+    _installResizeWatchers() {
+        if (!this.dataTable) return;
+        if (this._onWindowResize) window.removeEventListener('resize', this._onWindowResize);
+
         // Some viewports trigger Responsive recalc on plain window resize
         // without redrawing (between breakpoints + animation frames).
         // A debounced window listener catches those edge cases.
@@ -1531,6 +1550,26 @@ export default class extends Controller {
             });
         };
         window.addEventListener('resize', this._onWindowResize);
+
+        // ⚠️ **Responsive is told when the table's room changes** (3.7). DataTables only watches its container when
+        // the table has a `width` attribute or scrolls, and this controller sets `autoWidth: false`: narrowed from
+        // 1,440 to 1,280 px — or beside a sidebar that folds, which resizes no window — a table kept every column and
+        // ran out of its card until the page was reloaded. The WIDTH only: a recalc changes the table's height, and an
+        // observer reacting to both would loop. The first callback is the initial size, already measured.
+        this._containerObserver?.disconnect();
+        if (window.ResizeObserver && this.dataTable.responsive) {
+            let width = 0;
+            this._containerObserver = new ResizeObserver((entries) => {
+                const next = Math.round(entries[0]?.contentRect.width || 0);
+                if (next === 0 || next === width) return;
+                const first = width === 0;
+                width = next;
+                if (first) return;
+                if (this._containerRaf) cancelAnimationFrame(this._containerRaf);
+                this._containerRaf = requestAnimationFrame(() => this.dataTable?.responsive?.recalc());
+            });
+            this._containerObserver.observe(this.dataTable.table().container());
+        }
     }
 
     /**
