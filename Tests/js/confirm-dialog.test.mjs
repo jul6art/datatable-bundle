@@ -1,6 +1,6 @@
 // The bulk confirmation dialog: its icon follows the variant, and its picker is a Select2.
 //
-// Run with Node alone, no dependency: `node --test Tests/js/`.
+// Run with Node alone, no dependency: `node --test Tests/js/*.mjs`.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
