@@ -2465,9 +2465,36 @@ export default class extends Controller {
 
         thead.appendChild(filterRow);
         this._initFilterSelect2();
+        this._markFilteredColumns();
         // Initial viewport may already have some columns hidden by the
         // Responsive plugin (e.g. < 1280 px) — align right after build.
         this._syncFilterRowVisibility();
+    }
+
+    /**
+     * Marks the title of every column that has a filter (3.7), then has Responsive measure again.
+     *
+     * ⚠️ The filters add no width of their own to their column (`datatable.css`): Responsive sizes the columns on a
+     * clone of the header row and the body rows, and this row — appended after initialisation — is not in it. The
+     * floor a filter needs to stay legible therefore sits on the column's TITLE (`.dt-column--filtered`), the cell
+     * Responsive does measure; and it measured before the titles had it, hence the `recalc()`. Without the Responsive
+     * extension, the table simply keeps its columns.
+     */
+    _markFilteredColumns() {
+        const thead = this.element.querySelector('thead');
+        if (!thead) return;
+        const filterRow = thead.querySelector('.dt-filter-row');
+        const headerRow = Array.from(thead.rows).find(row => row !== filterRow);
+        if (!headerRow) return;
+
+        Array.from(headerRow.cells).forEach((title, index) => {
+            const filterCell = filterRow?.cells[index];
+            title.classList.toggle('dt-column--filtered', !!filterCell?.querySelector('.dt-filter-select, .dt-filter-daterange'));
+        });
+
+        const api = this.dataTable || (window.DataTable?.Api ? new window.DataTable.Api(this.element) : null);
+        api?.columns.adjust();
+        api?.responsive?.recalc();
     }
 
     /**
