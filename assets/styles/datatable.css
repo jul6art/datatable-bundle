@@ -406,6 +406,12 @@ table.dataTable th.dt-bulk-checkbox-col {
     @apply w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-accent-600 accent-accent-600 focus:ring-2 focus:ring-accent-500 cursor-pointer;
 }
 
+/* A row no bulk action applies to (3.6.2): its box is disabled, and looks it. */
+.dt-bulk-select-row:disabled,
+.dt-card-select:disabled {
+    @apply opacity-40 cursor-not-allowed;
+}
+
 /* Below 1024px the selection lives on the cards (2.13.1): a box in each card's header, the header's
    « select all » above the list. A finger, not a pointer: one size up. */
 .dt-card-select,
