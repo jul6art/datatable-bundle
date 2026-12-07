@@ -1,7 +1,7 @@
 /**
  * The pieces of the BULK confirmation dialog that do not need a DOM: its icon, and its optional picker.
  *
- * Kept out of the controller so they can be tested with Node alone (`node --test Tests/js/`).
+ * Kept out of the controller so they can be tested with Node alone (`node --test Tests/js/*.mjs`).
  */
 import { escapeAttr, escapeHtml } from './escape.js';
 

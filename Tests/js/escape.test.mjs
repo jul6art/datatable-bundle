@@ -1,6 +1,6 @@
 // The escaping every renderer of the table relies on.
 //
-// Run with Node alone, no dependency: `node --test Tests/js/`.
+// Run with Node alone, no dependency: `node --test Tests/js/*.mjs`.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

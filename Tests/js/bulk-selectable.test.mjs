@@ -1,6 +1,6 @@
 // Which rows may join the bulk selection (3.6.2).
 //
-// Run with Node alone, no dependency: `node --test Tests/js/`.
+// Run with Node alone, no dependency: `node --test Tests/js/*.mjs`.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
