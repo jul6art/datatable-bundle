@@ -7,7 +7,7 @@ import { getRegisteredRenderers } from '../renderers';
 import { select2Language } from '../select2-language';
 import { ajaxQuery, resolveOrderKey } from '../select2-config';
 import { installActionsDropdown } from '../services/dropdown';
-import { bulkInputMarkup, confirmDialogIcon } from '../services/confirm-dialog.js';
+import { bulkInputMarkup, confirmDialogIcon, markBulkInputInvalid } from '../services/confirm-dialog.js';
 import { evaluateCondition } from '../services/condition';
 import { isBulkSelectable } from '../services/bulk-selectable.js';
 import { feedMatchesCollection, feedTargetsRow, isOrganizationFeedTopic } from '../services/feed-topic';
@@ -3870,12 +3870,11 @@ export default class extends Controller {
         overlay.querySelector('[data-backdrop]').addEventListener('click', () => close(onCancel));
         overlay.querySelector('[data-cancel]').addEventListener('click', () => close(onCancel));
         overlay.querySelector('[data-confirm]').addEventListener('click', () => {
-            // A picker input (e.g. bulk-assign owner) is required — block on empty.
+            // A picker input (e.g. bulk-assign owner) is required — block on empty, and say why (3.8).
             const field = overlay.querySelector('[data-bulk-input]');
             if (field) {
                 if (!field.value) {
-                    // The select is hidden behind Select2: the ring goes on what is shown.
-                    (field.parentElement.querySelector('.select2-selection') || field).classList.add('ring-2', 'ring-red-400');
+                    markBulkInputInvalid(field, true);
 
                     return;
                 }
@@ -3884,6 +3883,12 @@ export default class extends Controller {
                 return;
             }
             close(onConfirm);
+        });
+        // Select2 relays its choice as a native `change` (`select2_controller`): the message goes as soon as one is made.
+        overlay.querySelector('[data-bulk-input]')?.addEventListener('change', (event) => {
+            if (event.target.value) {
+                markBulkInputInvalid(event.target, false);
+            }
         });
         document.body.appendChild(overlay);
     }

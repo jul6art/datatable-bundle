@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { bulkInputMarkup, confirmDialogIcon } from '../../assets/services/confirm-dialog.js';
+import { bulkInputMarkup, confirmDialogIcon, markBulkInputInvalid } from '../../assets/services/confirm-dialog.js';
 
 test('a destructive bulk action keeps the warning triangle', () => {
     assert.match(confirmDialogIcon('danger'), /fa-triangle-exclamation[^"]*text-red-600/);
@@ -41,4 +41,63 @@ test('the picker escapes what the application wrote', () => {
     assert.ok(!html.includes('<img'));
     assert.ok(!html.includes('<b>'));
     assert.match(html, /value="&quot;x"/);
+});
+
+test('the picker carries the place of its message, named by the list, and hidden until needed', () => {
+    const html = bulkInputMarkup({ label: 'Place', placeholder: 'Choose a place', options: [] }, 'Choose…');
+
+    assert.match(html, /<label for="dt-bulk-input"[^>]*>Place<\/label>/);
+    assert.match(html, /<select id="dt-bulk-input" data-bulk-input[^>]*aria-describedby="dt-bulk-input-error"/);
+    assert.match(html, /<p id="dt-bulk-input-error" class="form-error" data-bulk-input-error hidden>Choose a place<\/p>/);
+});
+
+test('the application may say what is missing in its own words, escaped like the rest', () => {
+    const html = bulkInputMarkup({ placeholder: 'Choose a place', requiredMessage: 'Pick <b>one</b> place.', options: [] }, 'Choose…');
+
+    assert.match(html, /data-bulk-input-error hidden>Pick &lt;b&gt;one&lt;\/b&gt; place\.<\/p>/);
+});
+
+/** A field as the dialog renders it: the select, Select2's visible box, the message. */
+function fakeField() {
+    const classes = (initial = []) => {
+        const set = new Set(initial);
+
+        return { add: (...names) => names.forEach((name) => set.add(name)), remove: (...names) => names.forEach((name) => set.delete(name)), contains: (name) => set.has(name) };
+    };
+    const attributes = new Map();
+    const selection = { classList: classes(), focused: false, focus() { this.focused = true; } };
+    const message = { hidden: true };
+    const container = { querySelector: (selector) => ({ '.select2-selection': selection, '[data-bulk-input-error]': message }[selector] ?? null) };
+    const field = {
+        classList: classes(),
+        parentElement: container,
+        closest: () => container,
+        setAttribute: (name, value) => attributes.set(name, value),
+        removeAttribute: (name) => attributes.delete(name),
+        getAttribute: (name) => attributes.get(name) ?? null,
+    };
+
+    return { field, selection, message };
+}
+
+test('an empty choice says what is missing, is announced as invalid, and takes the focus', () => {
+    const { field, selection, message } = fakeField();
+
+    markBulkInputInvalid(field, true);
+
+    assert.equal(message.hidden, false);
+    assert.equal(field.getAttribute('aria-invalid'), 'true');
+    assert.ok(selection.classList.contains('ring-red-400'));
+    assert.ok(selection.focused);
+});
+
+test('a choice made clears the message, the ring and the invalid state', () => {
+    const { field, selection, message } = fakeField();
+
+    markBulkInputInvalid(field, true);
+    markBulkInputInvalid(field, false);
+
+    assert.equal(message.hidden, true);
+    assert.equal(field.getAttribute('aria-invalid'), null);
+    assert.ok(!selection.classList.contains('ring-red-400'));
 });
