@@ -5,7 +5,7 @@ import iriResolver from '../services/iri-resolver';
 import mercureBus from '../services/mercure-bus';
 import { getRegisteredRenderers } from '../renderers';
 import { select2Language } from '../select2-language';
-import { ajaxQuery, resolveOrderKey } from '../select2-config';
+import { SEARCH_FIELD_THRESHOLD, ajaxQuery, filterSearchThreshold, resolveOrderKey } from '../select2-config';
 import { installActionsDropdown } from '../services/dropdown';
 import { bulkInputMarkup, confirmDialogIcon, markBulkInputInvalid } from '../services/confirm-dialog.js';
 import { evaluateCondition } from '../services/condition';
@@ -2353,7 +2353,7 @@ export default class extends Controller {
                 placeholder: '— ' + (this.filtersValue.find(f => f.param === select.dataset.filterParam)?.placeholder || '') + ' —',
                 allowClear: true,
                 width: '100%',
-                minimumResultsForSearch: 8,
+                minimumResultsForSearch: SEARCH_FIELD_THRESHOLD,
                 dropdownParent: sheet,
                 language: select2Language(),
             });
@@ -2668,7 +2668,7 @@ export default class extends Controller {
                 placeholder: this._getFilterPlaceholder(select),
                 allowClear: true,
                 width: '100%',
-                minimumResultsForSearch: select.dataset.filterType === 'api' ? 0 : Infinity,
+                minimumResultsForSearch: filterSearchThreshold(select.dataset.filterType),
                 // Every other message Select2 shows — "Loading more results…", the clear
                 // button's "Remove all items" — from the catalogue too (`select2-language.js`).
                 language: select2Language(),

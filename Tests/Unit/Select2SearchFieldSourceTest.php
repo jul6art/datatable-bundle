@@ -61,6 +61,20 @@ final class Select2SearchFieldSourceTest extends TestCase
         );
     }
 
+    /**
+     * The filter row follows the same rule (3.8.1): its static filters gave Select2 `Infinity`, so a 36-entry list of
+     * entities opened with no field at all, while the same filter in the mobile sheet had one from eight options on.
+     * Both now read `select2-config.js`, which `Tests/js/select2-config.test.mjs` pins.
+     */
+    public function testTheFilterRowAndTheMobileSheetShareTheThreshold(): void
+    {
+        $table = self::source('datatable_controller.js');
+
+        self::assertStringContainsString('minimumResultsForSearch: filterSearchThreshold(select.dataset.filterType),', $table);
+        self::assertStringContainsString('minimumResultsForSearch: SEARCH_FIELD_THRESHOLD,', $table);
+        self::assertDoesNotMatchRegularExpression('/minimumResultsForSearch:[^,\n]*Infinity/', $table, 'Un filtre ne doit jamais renoncer au champ de recherche, quelle que soit sa longueur.');
+    }
+
     private static function source(string $controller): string
     {
         $path = \dirname(__DIR__, 2).'/assets/controllers/'.$controller;

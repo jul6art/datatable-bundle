@@ -1111,6 +1111,11 @@ no field:
 ignored with a `url`: an autocomplete is a search. The table sets it on its own short lists — never
 a field for the page lengths, one from eight bulk actions on.
 
+Since 3.8.1 its filters follow the same rule: a static filter of the filter row, like the same filter in the mobile
+sheet, opens with a field from eight options on (3.8.0 never gave it one, whatever its length); an `api` filter always
+keeps its field. The threshold is `SEARCH_FIELD_THRESHOLD`, exported by `@jul6art/datatable-bundle/select2-config` with
+`filterSearchThreshold(filterType)`.
+
 Quality assurance
 -----------------
 
