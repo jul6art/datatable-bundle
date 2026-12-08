@@ -24,7 +24,10 @@ final class BulkDialogSourceTest extends TestCase
     {
         $source = self::file('assets/controllers/datatable_controller.js');
 
-        self::assertStringContainsString("import { bulkInputMarkup, confirmDialogIcon } from '../services/confirm-dialog.js';", $source);
+        self::assertStringContainsString("import { bulkInputMarkup, confirmDialogIcon, markBulkInputInvalid } from '../services/confirm-dialog.js';", $source);
+        // Un choix vide dit ce qui manque (3.8) : le refus passe par le service, qui pose le message et l'état.
+        self::assertStringContainsString('markBulkInputInvalid(field, true);', $source, 'Le refus d\'un choix vide ne dit plus ce qui manque.');
+        self::assertStringContainsString('markBulkInputInvalid(event.target, false);', $source, 'Le message ne part plus quand un choix est fait.');
         self::assertStringContainsString('${confirmDialogIcon(variant, icon)}', $source, 'Le dialogue de masse dessine encore son icône lui-même.');
         self::assertStringContainsString("return bulkInputMarkup(input, this.t('datatable.bulk.choose'));", $source);
         self::assertStringContainsString("icon:    action.icon ? this.getFaIcon(action.icon) : '',", $source, 'L\'icône de l\'action n\'atteint pas le dialogue.');
