@@ -1116,6 +1116,23 @@ sheet, opens with a field from eight options on (3.8.0 never gave it one, whatev
 keeps its field. The threshold is `SEARCH_FIELD_THRESHOLD`, exported by `@jul6art/datatable-bundle/select2-config` with
 `filterSearchThreshold(filterType)`.
 
+### A Select2 inside its label opens alone (since 3.8.2)
+
+A `<select>` written inside its `<label>` is a plain implicit label:
+
+```html
+<label class="form-field">
+    <span class="form-label">Store in</span>
+    <select name="location" data-controller="ui--select2">…</select>
+</label>
+```
+
+Select2 draws its container right after the `<select>`, so inside the label too, and a label forwards a click on
+anything inside it to its control: up to 3.8.1 a click on the widget also reached the hidden `<select>`, and the
+browser opened its native list over the Select2. `ui--select2` now cancels that forwarding — a click in the widget is
+left to Select2, a click on the label's own text opens the Select2. Nothing to change in the markup. The decision is
+`labelClickOutcome(target, select, container)`, exported by `@jul6art/datatable-bundle/select2-config`.
+
 Quality assurance
 -----------------
 

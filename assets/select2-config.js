@@ -43,6 +43,27 @@ export function filterSearchThreshold(filterType) {
     return 'api' === filterType ? 0 : SEARCH_FIELD_THRESHOLD;
 }
 
+/**
+ * What a click in a `<label>` that wraps a Select2 does.
+ *
+ * ⚠️ A label forwards a click on anything inside it to its control: Select2 draws its container right after the
+ * `<select>`, so INSIDE the label, and a click on the widget reached the hidden `<select>` too — Chrome opened its own
+ * list over the Select2, which lost the focus of its search field (cegeta, 2026-12-08). The controller cancels that
+ * forwarding: a click in the widget is left to Select2, a click on the label's own text opens the Select2.
+ *
+ * @param {object} target the clicked node
+ * @param {object} select the `<select>` the controller is mounted on
+ * @param {{ contains: function(object): boolean }|null} container the Select2 container, once drawn
+ * @returns {'native'|'select2'|'open'} `native`: the click is the `<select>`'s own, leave it
+ */
+export function labelClickOutcome(target, select, container) {
+    if (target === select) {
+        return 'native';
+    }
+
+    return container && container.contains(target) ? 'select2' : 'open';
+}
+
 /** @typedef {{ datasetKey: string, queryKey: string, whenUrlIncludes?: string }} LiveFormParam */
 
 /** @type {LiveFormParam[]} */

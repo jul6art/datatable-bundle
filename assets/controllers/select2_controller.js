@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { ajaxQuery, liveFormParams, resolveOrderKey } from '../select2-config';
+import { ajaxQuery, labelClickOutcome, liveFormParams, resolveOrderKey } from '../select2-config';
 import { select2Language } from '../select2-language';
 
 /**
@@ -48,10 +48,15 @@ export default class extends Controller {
     };
 
     connect() {
+        this._guardEnclosingLabel();
         this._waitForSelect2(() => this._init());
     }
 
     disconnect() {
+        if (this._onLabelClick) {
+            this._label.removeEventListener('click', this._onLabelClick);
+            this._onLabelClick = null;
+        }
         if (this._onParentChange) {
             this._dependsOnElement()?.removeEventListener('change', this._onParentChange);
             this._onParentChange = null;
@@ -61,6 +66,28 @@ export default class extends Controller {
         if ($el.data('select2')) {
             $el.select2('destroy');
         }
+    }
+
+    /**
+     * A `<select>` written inside its `<label>` (an implicit label) gets its Select2 container inside the label too,
+     * and the label forwarded every click on the widget to the hidden `<select>`: the native list opened over the
+     * Select2. See `labelClickOutcome()`.
+     */
+    _guardEnclosingLabel() {
+        this._label = this.element.closest('label');
+        if (!this._label) return;
+
+        this._onLabelClick = (event) => {
+            const outcome = labelClickOutcome(event.target, this.element, this.element.nextElementSibling);
+            if ('native' === outcome) return;
+
+            event.preventDefault();
+            const $el = window.jQuery ? window.jQuery(this.element) : null;
+            if ('open' === outcome && $el && $el.data('select2')) {
+                $el.select2('open');
+            }
+        };
+        this._label.addEventListener('click', this._onLabelClick);
     }
 
     _waitForSelect2(callback) {
