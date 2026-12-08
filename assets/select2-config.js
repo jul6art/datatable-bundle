@@ -22,6 +22,27 @@
  * Declaring nothing is the normal case: most applications have no such coupling.
  */
 
+/**
+ * The number of options from which a list the table draws opens with a search field (Select2's
+ * `minimumResultsForSearch`): the bulk actions, the filters of the mobile sheet and those of the filter row all start
+ * at eight. A shorter list (a status, three cases) has nothing to search.
+ */
+export const SEARCH_FIELD_THRESHOLD = 8;
+
+/**
+ * The search threshold of a filter of the filter row, by its `data-filter-type`.
+ *
+ * ⚠️ An autocomplete (`api`) always keeps its field: it IS a search, and its first results are not there yet to be
+ * counted. A static list searches from the threshold on — 3.8.0 gave it `Infinity`, so a 36-entry list opened without
+ * a field while the same filter in the mobile sheet had one.
+ *
+ * @param {string|undefined} filterType
+ * @returns {number}
+ */
+export function filterSearchThreshold(filterType) {
+    return 'api' === filterType ? 0 : SEARCH_FIELD_THRESHOLD;
+}
+
 /** @typedef {{ datasetKey: string, queryKey: string, whenUrlIncludes?: string }} LiveFormParam */
 
 /** @type {LiveFormParam[]} */
