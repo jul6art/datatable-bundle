@@ -21,5 +21,5 @@
     n'a pas été importé dans `config/routes/` — et c'est le bon comportement : une URL absente se
     voit au premier rendu, pas sous la forme d'un panneau qui n'enregistre rien.
 #}
-data-{{ datatable_stimulus() }}-preferences-url-value="{{ path('datatable_preferences', { key: key }) }}"
+data-{{ datatable_stimulus() }}-preferences-url-value="{{ path('datatable_preferences', {key: key}) }}"
 data-{{ datatable_stimulus() }}-preferences-csrf-value="{{ csrf_token(datatable_csrf_token_id('preferences')) }}"
