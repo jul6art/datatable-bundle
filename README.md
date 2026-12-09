@@ -1137,12 +1137,12 @@ Quality assurance
 -----------------
 
 ```shell
-composer qa            # cs-check + rector-check + phpstan (level max) + phpunit
+composer qa            # cs-check + rector-check + twigcs + phpstan (level max) + phpunit
 ```
 
 Run `composer qa`, not the single tool you have in mind: the CI's "Coding standards" job runs
-Rector too, and its `lowest deps` job installs the minimum of every constraint — which is where
-this ecosystem has repeatedly found what a local run could not.
+Rector and twigcs too, and its `lowest deps` job installs the minimum of every constraint —
+which is where this ecosystem has repeatedly found what a local run could not.
 
 License
 -------
