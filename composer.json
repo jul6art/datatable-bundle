@@ -27,6 +27,7 @@
         "doctrine/doctrine-bundle": "^2.13 || ^3.0",
         "doctrine/orm": "^3.5",
         "friendsofphp/php-cs-fixer": "^3.95.27",
+        "friendsoftwig/twigcs": "^6.7",
         "jul6art/dataflow-bundle": "^1.15.4",
         "phpstan/extension-installer": "^1.4.3",
         "phpstan/phpstan": "^2.3.4",
@@ -76,10 +77,12 @@
         "phpstan": "phpstan analyse --memory-limit=1G",
         "rector": "rector process",
         "rector-check": "rector process --dry-run",
+        "twigcs": "twigcs . --exclude '#^(vendor|var|node_modules)/#' --severity warning",
         "test": "phpunit",
         "qa": [
             "@cs-check",
             "@rector-check",
+            "@twigcs",
             "@phpstan",
             "@test"
         ]
