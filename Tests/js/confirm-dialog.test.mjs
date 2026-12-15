@@ -101,3 +101,27 @@ test('a choice made clears the message, the ring and the invalid state', () => {
     assert.equal(field.getAttribute('aria-invalid'), null);
     assert.ok(!selection.classList.contains('ring-red-400'));
 });
+
+// The keyboard of a confirmation dialog (`dialogKey`): Escape cancels — never confirms — and Tab goes round the
+// dialog's own targets instead of leaving for the page behind it.
+import { dialogKey } from '../../assets/services/confirm-dialog.js';
+
+test('Escape cancels the dialog, whatever has the focus', () => {
+    assert.deepEqual(dialogKey('Escape', false, 2, 0), { cancel: true });
+    assert.deepEqual(dialogKey('Escape', false, 2, 1), { cancel: true }, 'Même depuis « Confirmer ».');
+    assert.deepEqual(dialogKey('Esc', false, 2, -1), { cancel: true });
+});
+
+test('Tab goes round the dialog, forwards and backwards', () => {
+    assert.deepEqual(dialogKey('Tab', false, 2, 0), { focus: 1 });
+    assert.deepEqual(dialogKey('Tab', false, 2, 1), { focus: 0 }, 'Après le dernier, le premier.');
+    assert.deepEqual(dialogKey('Tab', true, 2, 0), { focus: 1 }, 'Avant le premier, le dernier.');
+    assert.deepEqual(dialogKey('Tab', true, 3, 2), { focus: 1 });
+    assert.deepEqual(dialogKey('Tab', false, 2, -1), { focus: 0 }, 'Le focus revient dans la boîte.');
+});
+
+test('the other keys are left alone, Enter included', () => {
+    assert.equal(dialogKey('Enter', false, 2, 1), null);
+    assert.equal(dialogKey('a', false, 2, 0), null);
+    assert.equal(dialogKey('Tab', false, 0, -1), null, 'Rien à atteindre : rien à faire.');
+});

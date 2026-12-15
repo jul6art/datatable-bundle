@@ -7,7 +7,7 @@ import { getRegisteredRenderers } from '../renderers';
 import { select2Language } from '../select2-language';
 import { SEARCH_FIELD_THRESHOLD, ajaxQuery, filterSearchThreshold, resolveOrderKey } from '../select2-config';
 import { installActionsDropdown } from '../services/dropdown';
-import { bulkInputMarkup, confirmDialogIcon, markBulkInputInvalid } from '../services/confirm-dialog.js';
+import { bulkInputMarkup, confirmDialogIcon, markBulkInputInvalid, wireConfirmDialog } from '../services/confirm-dialog.js';
 import { evaluateCondition } from '../services/condition';
 import { isBulkSelectable } from '../services/bulk-selectable.js';
 import { emptyMessageKey } from '../services/empty-message.js';
@@ -3859,14 +3859,14 @@ export default class extends Controller {
         overlay.className = 'fixed inset-0 z-[100] flex items-center justify-center p-4';
         overlay.innerHTML = `
             <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" data-backdrop></div>
-            <div class="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-200 dark:border-slate-700">
+            <div class="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-200 dark:border-slate-700" data-dialog>
                 <div class="flex items-start gap-4">
                     <div class="${iconBg} rounded-full p-2.5 flex-shrink-0">
                         ${confirmDialogIcon(variant, icon)}
                     </div>
                     <div class="flex-1 min-w-0">
-                        ${title ? `<h3 class="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1">${this._escAttr(title)}</h3>` : ''}
-                        ${message ? `<p class="text-sm text-slate-600 dark:text-slate-400">${this._escAttr(message)}</p>` : ''}
+                        ${title ? `<h3 class="text-base font-semibold text-slate-900 dark:text-slate-100 mb-1" data-title>${this._escAttr(title)}</h3>` : ''}
+                        ${message ? `<p class="text-sm text-slate-600 dark:text-slate-400" data-message>${this._escAttr(message)}</p>` : ''}
                         ${input ? this._bulkInputMarkup(input) : ''}
                     </div>
                 </div>
@@ -3877,7 +3877,10 @@ export default class extends Controller {
             </div>
         `;
 
+        // A dialog (`services/confirm-dialog.js`), like `ui--modal`: Escape = Cancel, the focus kept inside, then given back.
+        let release = () => {};
         const close = (cb, arg) => {
+            release();
             overlay.remove();
             if (cb) cb(arg);
         };
@@ -3905,6 +3908,7 @@ export default class extends Controller {
             }
         });
         document.body.appendChild(overlay);
+        release = wireConfirmDialog(overlay, { onCancel: () => close(onCancel) });
     }
 
     /** Renders the optional picker (owner select) inside the bulk dialog — a Select2, cf. `services/confirm-dialog.js`. */

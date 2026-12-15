@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { wireConfirmDialog } from '../services/confirm-dialog.js';
 
 const ICON_SVG = {
     danger:  '<i class="fa-solid fa-triangle-exclamation text-xl text-red-600"></i>',
@@ -51,7 +52,7 @@ export default class extends Controller {
         overlay.className = 'fixed inset-0 z-[100] flex items-center justify-center p-4';
         overlay.innerHTML = `
             <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" data-backdrop></div>
-            <div class="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-200 dark:border-slate-700">
+            <div class="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-200 dark:border-slate-700" data-dialog>
                 <div class="flex items-start gap-4">
                     <div class="${iconBg} rounded-full p-2.5 flex-shrink-0">
                         ${iconSvg}
@@ -75,15 +76,23 @@ export default class extends Controller {
         overlay.querySelector('[data-cancel]').textContent = this.cancelLabelValue;
         overlay.querySelector('[data-confirm]').textContent = this.confirmLabelValue;
 
-        overlay.querySelector('[data-backdrop]').addEventListener('click', () => overlay.remove());
-        overlay.querySelector('[data-cancel]').addEventListener('click',   () => overlay.remove());
-        overlay.querySelector('[data-confirm]').addEventListener('click',  () => {
+        // A dialog (`services/confirm-dialog.js`): its role, the focus on « Cancel » and kept inside, Escape = Cancel —
+        // never Confirm — and the focus back on the button that opened it.
+        let release = () => {};
+        const close = () => {
+            release();
             overlay.remove();
+        };
+        overlay.querySelector('[data-backdrop]').addEventListener('click', close);
+        overlay.querySelector('[data-cancel]').addEventListener('click', close);
+        overlay.querySelector('[data-confirm]').addEventListener('click', () => {
+            close();
             this._confirmed = true;
             this.element.requestSubmit();
         });
 
         document.body.appendChild(overlay);
+        release = wireConfirmDialog(overlay, { onCancel: close });
     }
 }
 

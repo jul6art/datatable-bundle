@@ -100,3 +100,102 @@ export function markBulkInputInvalid(field, invalid) {
         message.hidden = true;
     }
 }
+
+/**
+ * What a key does in a confirmation dialog: Escape CANCELS — never confirms, the dialog guards gestures such as
+ * « Paid » — and Tab / Shift+Tab go round the dialog's own targets instead of leaving for the page behind it.
+ * Enter is left alone: on « Cancel », which has the focus first, it cancels.
+ *
+ * @param {string}  key   the event's `key`
+ * @param {boolean} shift whether Shift is held
+ * @param {number}  count how many targets the dialog has
+ * @param {number}  index the focused one, -1 when the focus is outside the dialog
+ *
+ * @returns {{cancel: true}|{focus: number}|null}
+ */
+export function dialogKey(key, shift, count, index) {
+    if ('Escape' === key || 'Esc' === key) {
+        return { cancel: true };
+    }
+    if ('Tab' !== key || 0 === count) {
+        return null;
+    }
+    if (shift) {
+        return { focus: index <= 0 ? count - 1 : index - 1 };
+    }
+
+    return { focus: index < 0 || index >= count - 1 ? 0 : index + 1 };
+}
+
+const TARGETS = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
+
+/**
+ * Makes a confirmation overlay a modal dialog — both of this bundle's (`ui--modal`, the bulk dialog):
+ * `role="dialog"`, `aria-modal`, its title and message as its name and description; the focus on « Cancel » (the
+ * gesture without consequence), kept inside; Escape = `onCancel`; the focus given back to what opened it.
+ *
+ * The overlay must be in the document. The panel carries `data-dialog`, the title `data-title`, the message
+ * `data-message`, the cancel button `data-cancel`. Returns `release()`, which every way of closing calls.
+ *
+ * ⚠️ The keys are listened to on the OVERLAY, not the document: a Select2 opened from the dialog puts its dropdown
+ * under `<body>`, and its own Escape must close the dropdown, not cancel the dialog.
+ */
+export function wireConfirmDialog(overlay, { onCancel }) {
+    const panel = overlay.querySelector('[data-dialog]') ?? overlay;
+    const opener = overlay.ownerDocument.activeElement;
+    const id = `dt-dialog-${Math.random().toString(36).slice(2, 10)}`;
+
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    // A click on the text keeps the focus in the dialog instead of giving it to the page behind.
+    panel.setAttribute('tabindex', '-1');
+    const title = panel.querySelector('[data-title]');
+    if (title) {
+        title.id = `${id}-title`;
+        panel.setAttribute('aria-labelledby', title.id);
+    }
+    const message = panel.querySelector('[data-message]');
+    if (message) {
+        message.id = `${id}-message`;
+        panel.setAttribute('aria-describedby', message.id);
+    }
+
+    const targets = () => [...panel.querySelectorAll(TARGETS)].filter((element) => '-1' !== element.getAttribute('tabindex')
+        && !element.classList.contains('hidden')
+        && null !== element.offsetParent);
+
+    const onKeydown = (event) => {
+        const list = targets();
+        const action = dialogKey(event.key, event.shiftKey, list.length, list.indexOf(overlay.ownerDocument.activeElement));
+        if (null === action) {
+            return;
+        }
+        event.preventDefault();
+        if (action.cancel) {
+            onCancel();
+
+            return;
+        }
+        list[action.focus].focus();
+    };
+    // The focus that leaves for the page comes back — except into a Select2 dropdown the dialog opened.
+    const onFocusin = (event) => {
+        if (overlay.contains(event.target) || event.target.closest?.('.select2-container')) {
+            return;
+        }
+        (targets()[0] ?? panel).focus();
+    };
+    overlay.addEventListener('keydown', onKeydown);
+    overlay.ownerDocument.addEventListener('focusin', onFocusin);
+
+    const cancel = panel.querySelector('[data-cancel]');
+    (cancel && targets().includes(cancel) ? cancel : panel).focus();
+
+    return () => {
+        overlay.removeEventListener('keydown', onKeydown);
+        overlay.ownerDocument.removeEventListener('focusin', onFocusin);
+        if (opener && opener.isConnected && 'function' === typeof opener.focus) {
+            opener.focus();
+        }
+    };
+}
