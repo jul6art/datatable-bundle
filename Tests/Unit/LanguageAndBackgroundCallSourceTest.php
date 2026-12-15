@@ -50,6 +50,20 @@ final class LanguageAndBackgroundCallSourceTest extends TestCase
         self::assertStringContainsString("this.t('datatable.dt.aria.paging')", $controller, 'Le <nav> de la pagination, que DataTables nomme en dur.');
     }
 
+    /**
+     * 44 px under a finger (3.9), like the `.btn-*` of admin-bundle: the pagination was even SHRUNK to 28 px on a
+     * phone, the column and view buttons and the row actions stayed at 32, the clear cross of a Select2 at 20.
+     */
+    public function testTheTouchTargetsOfATableAreFortyFourPixels(): void
+    {
+        $css = self::file('assets/styles/datatable.css');
+        $custom = self::file('assets/styles/datatable-custom.css');
+
+        self::assertMatchesRegularExpression('/@media \(pointer: coarse\), \(max-width: 1023px\) \{\s*\.dt-paging-button,\s*\.dt-prefs-btn,\s*\.action-btn \{\s*min-width: 2\.75rem;\s*min-height: 2\.75rem;/', $css);
+        self::assertStringContainsString('.select2-container--default .select2-selection--single .select2-selection__clear::before', $css);
+        self::assertStringNotContainsString('h-7', $custom, 'La pagination n\'est plus réduite au téléphone.');
+    }
+
     private static function file(string $path): string
     {
         $contents = file_get_contents(\dirname(__DIR__, 2).'/'.$path);

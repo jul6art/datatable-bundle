@@ -1113,3 +1113,30 @@ table.dataTable thead th.dt-column--filtered .dt-column-header {
 .dt-sheet-open {
     @apply w-full justify-center gap-2;
 }
+
+/*
+ * The touch targets of a table (3.9): 44 px under a finger, like the `.btn-*` of admin-bundle — the pagination, the
+ * column and view buttons, the row actions. Measured on a consumer at 390 px: 28, 32 and 32 px. Written as CSS, out of
+ * any layer, so that no utility set beside them wins; below `lg` or on a touch screen only, the desktop does not move.
+ *
+ * The clear cross of a Select2 keeps its 20 px to the eye: its target grows through a centred pseudo-element (the
+ * cross is already positioned, and `::after` draws it).
+ */
+@media (pointer: coarse), (max-width: 1023px) {
+    .dt-paging-button,
+    .dt-prefs-btn,
+    .action-btn {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__clear::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 2.75rem;
+        height: 2.75rem;
+        transform: translate(-50%, -50%);
+    }
+}
