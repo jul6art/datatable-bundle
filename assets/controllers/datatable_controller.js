@@ -10,6 +10,7 @@ import { installActionsDropdown } from '../services/dropdown';
 import { bulkInputMarkup, confirmDialogIcon, markBulkInputInvalid } from '../services/confirm-dialog.js';
 import { evaluateCondition } from '../services/condition';
 import { isBulkSelectable } from '../services/bulk-selectable.js';
+import { emptyMessageKey } from '../services/empty-message.js';
 import { feedMatchesCollection, feedTargetsRow, isOrganizationFeedTopic } from '../services/feed-topic';
 import { openPreviewSheet, closePreviewSheet } from '../services/preview-sheet';
 import { escapeHtml, escapeAttr, encodePathSegment, safeUrlPath } from '../services/escape';
@@ -1621,6 +1622,14 @@ export default class extends Controller {
         this._syncViewButtonLabel();
         this._syncExportHref();
         this._resolvePageIris();
+        // An emptied list says so: DataTables wrote « No data available » for a search or a filter that matched
+        // nothing, the API's total being already filtered (`services/empty-message.js`). The cards read it too.
+        this._emptyMessageKey = emptyMessageKey(this.dataTable.search(), this._activeFilters);
+        if ('datatable.dt.zero_records' === this._emptyMessageKey) {
+            this.element.querySelectorAll('tbody td.dt-empty').forEach((cell) => {
+                cell.textContent = this._emptyMessage();
+            });
+        }
         this._renderCards();
         // Reset bulk selection whenever the query (search/filters/sort)
         // changes — we keep selection across pagination/Mercure reloads
@@ -4191,7 +4200,7 @@ export default class extends Controller {
             this._cardContainer.innerHTML = `
                 <div class="p-8 text-center text-sm text-slate-400">
                     <i class="fa-solid fa-inbox text-3xl mb-2 text-slate-300"></i>
-                    <p>${this._orEnglish(this.t('datatable.dt.empty_table'), 'No data available in table')}</p>
+                    <p>${escapeHtml(this._emptyMessage())}</p>
                 </div>`;
         } else {
             this._cardContainer.innerHTML = this._cardSelectAll() + rows.map(row => this._renderCard(row, columns)).join('');
@@ -4320,6 +4329,13 @@ export default class extends Controller {
                     `).join('')}
                 </div>
             </div>`;
+    }
+
+    /** The words of an empty list, as `onDraw()` chose them: nothing at all, or nothing that matches. */
+    _emptyMessage() {
+        return 'datatable.dt.zero_records' === this._emptyMessageKey
+            ? this._orEnglish(this.t('datatable.dt.zero_records'), 'No matching records found')
+            : this._orEnglish(this.t('datatable.dt.empty_table'), 'No data available in table');
     }
 
     _toggleCardView() {
