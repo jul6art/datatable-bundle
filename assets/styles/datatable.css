@@ -1140,6 +1140,17 @@ table.dataTable thead th.dt-column--filtered .dt-column-header {
         min-height: 2.75rem;
     }
 
+    /* 3.9.3: the search field of a table (38 px) and the link of a card's name (20 px), measured at 390. */
+    div.dt-container div.dt-search input,
+    .dt-card-primary a {
+        min-height: 2.75rem;
+    }
+
+    .dt-card-primary a {
+        display: inline-flex;
+        align-items: center;
+    }
+
     .dt-card-select-target {
         display: inline-flex;
         align-items: center;

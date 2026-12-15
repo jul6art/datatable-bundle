@@ -66,6 +66,9 @@ final class LanguageAndBackgroundCallSourceTest extends TestCase
         self::assertStringNotContainsString('h-7', $custom, 'La pagination n\'est plus réduite au téléphone.');
         self::assertStringNotContainsString('min-w-[1.75rem] h-7', $css, 'Ni dans `datatable.css` (3.9.2).');
 
+        // 3.9.3 : la recherche d'un tableau (38 px) et le lien du nom d'une carte (20 px), mesurés à 390 sur devinthedocs.
+        self::assertMatchesRegularExpression('/div\.dt-container div\.dt-search input,\s*\.dt-card-primary a \{\s*min-height: 2\.75rem;\s*\}\s*\.dt-card-primary a \{\s*display: inline-flex;\s*align-items: center;/', $css);
+
         // La case d'une carte (20 px à l'œil) a sa zone de 44 px : un `<label>` autour, que la règle tactile agrandit.
         self::assertStringContainsString('<label class="dt-card-select-target"><input type="checkbox" class="dt-card-select"', self::file('assets/controllers/datatable_controller.js'));
     }
