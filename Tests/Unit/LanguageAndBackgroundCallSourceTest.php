@@ -29,6 +29,27 @@ final class LanguageAndBackgroundCallSourceTest extends TestCase
         self::assertStringContainsString("'X-Requested-With': 'XMLHttpRequest' },", $preview, 'L\'aperçu d\'une ligne.');
     }
 
+    public function testTheCounterAgreesItsWord(): void
+    {
+        $controller = self::file('assets/controllers/datatable_controller.js');
+
+        self::assertMatchesRegularExpression("/entries: \\{\\s*_: this\\.t\\('datatable\\.dt\\.entries\\.other'\\),\\s*0: this\\.t\\('datatable\\.dt\\.entries\\.one'\\),\\s*1: this\\.t\\('datatable\\.dt\\.entries\\.one'\\),\\s*\\}/", $controller);
+    }
+
+    public function testTheSortHeadersAndThePaginationSpeakTheLanguageOfThePage(): void
+    {
+        $controller = self::file('assets/controllers/datatable_controller.js');
+
+        foreach (['orderable', 'orderableReverse', 'orderableRemove'] as $key) {
+            self::assertMatchesRegularExpression(\sprintf("/%s: this\\.t\\('datatable\\.dt\\.aria\\.[a-z_]+'\\)/", $key), $controller, $key);
+        }
+        foreach (['first', 'previous', 'next', 'last'] as $button) {
+            self::assertMatchesRegularExpression(\sprintf("/paginate: \\{[^}]*%s: this\\.t\\('datatable\\.dt\\.aria\\.paginate\\.%s'\\)/s", $button, $button), $controller, $button);
+        }
+        self::assertStringNotContainsString('sortAscending:', $controller, 'Une clé de DataTables 1.x, que la 2 ne lit pas.');
+        self::assertStringContainsString("this.t('datatable.dt.aria.paging')", $controller, 'Le <nav> de la pagination, que DataTables nomme en dur.');
+    }
+
     private static function file(string $path): string
     {
         $contents = file_get_contents(\dirname(__DIR__, 2).'/'.$path);

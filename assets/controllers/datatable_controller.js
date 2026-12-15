@@ -1604,6 +1604,10 @@ export default class extends Controller {
 
     onDraw() {
         this._settle();
+        // DataTables writes the pagination's <nav> label in English, outside its language keys (3.9).
+        this.element.closest('.dt-container')?.querySelectorAll('.dt-paging nav').forEach((nav) => {
+            nav.setAttribute('aria-label', this.t('datatable.dt.aria.paging'));
+        });
         if (this._blockId) {
             this.unblock(this._blockId);
             this._blockId = null;
@@ -4386,6 +4390,13 @@ export default class extends Controller {
             lengthMenu: this.t('datatable.dt.length_menu'),
             info: this.t('datatable.dt.info'),
             infoEmpty: this.t('datatable.dt.info_empty'),
+            // The word agreed with the count (3.9): `_ENTRIES-TOTAL_` in `info` reads it — « sur 1 élément », never
+            // « 1 éléments ». 0 and 1 take the singular, the French rule; an English catalogue says « entry » for one.
+            entries: {
+                _: this.t('datatable.dt.entries.other'),
+                0: this.t('datatable.dt.entries.one'),
+                1: this.t('datatable.dt.entries.one'),
+            },
             infoFiltered: this.t('datatable.dt.info_filtered'),
             loadingRecords: this.t('datatable.dt.loading'),
             zeroRecords: this.t('datatable.dt.zero_records'),
@@ -4396,9 +4407,18 @@ export default class extends Controller {
                 next: '<i class="fa-solid fa-angle-right"></i>',
                 last: '<i class="fa-solid fa-angles-right"></i>'
             },
+            // The keys DataTables 2 reads (3.9). The 1.x `sortAscending` / `sortDescending` passed until then were
+            // ignored, and the sort headers and the pagination spoke English to a screen reader on a French page.
             aria: {
-                sortAscending: this.t('datatable.dt.aria.sort_ascending'),
-                sortDescending: this.t('datatable.dt.aria.sort_descending')
+                orderable: this.t('datatable.dt.aria.orderable'),
+                orderableReverse: this.t('datatable.dt.aria.orderable_reverse'),
+                orderableRemove: this.t('datatable.dt.aria.orderable_remove'),
+                paginate: {
+                    first: this.t('datatable.dt.aria.paginate.first'),
+                    previous: this.t('datatable.dt.aria.paginate.previous'),
+                    next: this.t('datatable.dt.aria.paginate.next'),
+                    last: this.t('datatable.dt.aria.paginate.last'),
+                },
             }
         };
     }

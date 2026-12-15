@@ -872,6 +872,30 @@ Since **v2** the controller reads its labels from the catalogue `symfony/ux-tran
 the browser, through the registry of `jul6art/core-bundle`. There is no translation attribute on
 the table any more.
 
+### 3.9: the counter's word and the keys DataTables 2 reads
+
+`getLanguageConfig()` now passes the word the counter agrees (`language.entries`) and the aria labels DataTables 2
+reads — the 1.x `sortAscending` / `sortDescending` it passed until then were ignored, and a French page announced
+« Reçu le: Activate to sort » and a « First / Previous / Next / Last » pagination. A project translates the new keys,
+and writes `_ENTRIES-TOTAL_` where its counter said « éléments »:
+
+```yaml
+# translations/javascript.<locale>.yaml
+datatable:
+    dt:
+        info: 'Affichage de _START_ à _END_ sur _TOTAL_ _ENTRIES-TOTAL_'
+        info_empty: 'Affichage de 0 à 0 sur 0 _ENTRIES-TOTAL_'
+        entries: { one: 'élément', other: 'éléments' }   # 0 and 1 take « one »
+        aria:
+            orderable: ' : activer pour trier'
+            orderable_reverse: ' : activer pour inverser le tri'
+            orderable_remove: ' : activer pour retirer le tri'
+            paginate: { first: 'Première page', previous: 'Page précédente', next: 'Page suivante', last: 'Dernière page' }
+            paging: 'Pagination'
+```
+
+`datatable.dt.aria.sort_ascending` and `sort_descending` are no longer read: remove them.
+
 ### What a project has to do
 
 1. Install the socle, as described in the `core-bundle` README (`symfony/ux-translator`, the
