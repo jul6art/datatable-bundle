@@ -47,6 +47,7 @@ class FakeEventSource {
 
 let sources = [];
 let tokenCalls = 0;
+let tokenInit = null;
 let tokenResponse = () => ({ redirected: false, status: 200, json: async () => ({ subscribed: ['/feed'] }) });
 let instance = 0;
 
@@ -68,8 +69,9 @@ async function freshBus({ stored = null } = {}) {
     globalThis.window = Object.assign(new EventTarget(), { location: { href: 'https://app.test/admin' } });
     globalThis.document = Object.assign(new EventTarget(), { querySelector: (selector) => META[selector] ?? null });
     globalThis.EventSource = FakeEventSource;
-    globalThis.fetch = async () => {
+    globalThis.fetch = async (url, init) => {
         tokenCalls++;
+        tokenInit = init;
 
         return tokenResponse();
     };
@@ -91,6 +93,16 @@ async function connected(options) {
 
     return { bus, resyncs };
 }
+
+test('the token is asked as a background call, never as a page the login would send back to', async () => {
+    // Without `X-Requested-With`, Symfony remembers the token URL as the page asked for when the session has expired,
+    // and the next sign-in lands on its JSON (devinthedocs, 2026-12-15).
+    await connected();
+
+    assert.equal(tokenInit.headers['X-Requested-With'], 'XMLHttpRequest');
+    assert.equal(tokenInit.headers.Accept, 'application/json');
+    assert.equal(tokenInit.credentials, 'same-origin');
+});
 
 test('the first connection of a page is not a resync', async () => {
     const { resyncs } = await connected();

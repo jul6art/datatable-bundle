@@ -165,7 +165,12 @@ class MercureBus {
     async _fetchToken(tokenUrl) {
         let data;
         try {
-            const response = await fetch(tokenUrl, { credentials: 'same-origin' });
+            // A background call says so (3.9): without `X-Requested-With`, Symfony remembers the token URL as the page
+            // asked for when the session has expired, and the next sign-in lands on its JSON.
+            const response = await fetch(tokenUrl, {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+            });
             if (response.redirected || response.status === 401 || response.status === 403) return null;
             data = await response.json();
         } catch {

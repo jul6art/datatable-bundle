@@ -74,7 +74,8 @@ export function openPreviewSheet({ url, trigger = null, labels }) {
     const body = root.querySelector('.dt-sheet-body');
     fetch(url, {
         credentials: 'same-origin',
-        headers: { Accept: 'text/html', 'X-Datatable-Preview': '1' },
+        // A background call (3.9): never remembered as the page to come back to after a sign-in.
+        headers: { Accept: 'text/html', 'X-Datatable-Preview': '1', 'X-Requested-With': 'XMLHttpRequest' },
         signal: controller.signal,
     })
         .then((response) => (response.ok ? response.text() : Promise.reject(new Error(String(response.status)))))

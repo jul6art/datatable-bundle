@@ -295,7 +295,8 @@ export default class extends Controller {
 
         try {
             const response = await fetch(this.preferencesUrlValue, {
-                headers: { Accept: 'application/json' },
+                // A background call (3.9): never remembered as the page to come back to after a sign-in.
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 credentials: 'same-origin',
             });
             if (!response.ok) return;
