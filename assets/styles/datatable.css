@@ -962,8 +962,9 @@ table.dataTable thead th.dt-column--filtered .dt-column-header {
         @apply justify-center w-full flex-wrap;
     }
 
+    /* No smaller under a finger (3.9.2): the 44 px target is the touch rule's, at the end of this file. */
     .dt-paging-button {
-        @apply min-w-[1.75rem] h-7 px-2 text-xs;
+        @apply px-2 text-xs;
     }
 
     .dt-info {
@@ -1121,13 +1122,30 @@ table.dataTable thead th.dt-column--filtered .dt-column-header {
  *
  * The clear cross of a Select2 keeps its 20 px to the eye: its target grows through a centred pseudo-element (the
  * cross is already positioned, and `::after` draws it).
+ *
+ * 3.9.2: ⚠️ DataTables sizes its paging buttons by `div.dt-container .dt-paging .dt-paging-button` (`min-width: 1.5em`,
+ * specificity 0,3,1): a bare `.dt-paging-button` kept its 44 px height and lost the width — 33 px measured on a
+ * consumer. One more element (0,3,2) wins whatever order the sheets are imported in. The mobile « Filters » button
+ * (38 px) and the boxes of the card list (20 px) join the rule: a card's box keeps its size to the eye, its `<label>`
+ * takes the 44 px and gives them back by a negative margin, so the card header does not grow.
  */
 @media (pointer: coarse), (max-width: 1023px) {
-    .dt-paging-button,
+    div.dt-container div.dt-paging .dt-paging-button,
     .dt-prefs-btn,
-    .action-btn {
+    .action-btn,
+    .dt-mobile-filter-btn,
+    .dt-card-select-all,
+    .dt-card-select-target {
         min-width: 2.75rem;
         min-height: 2.75rem;
+    }
+
+    .dt-card-select-target {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin: -0.75rem;
     }
 
     .select2-container--default .select2-selection--single .select2-selection__clear::before {

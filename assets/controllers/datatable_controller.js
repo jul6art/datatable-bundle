@@ -4294,7 +4294,7 @@ export default class extends Controller {
         // 1024px that column is not shown, and a bulk action could only be run from a desktop.
         const id = String(row?.id ?? '');
         const bulkHtml = this._bulkActions.length > 0 && '' !== id
-            ? `<input type="checkbox" class="dt-card-select" data-id="${this._escAttr(id)}" aria-label="${this._escAttr(this.t('datatable.bulk.select_row'))}"${this._bulkSelection.has(id) ? ' checked' : ''}${this._isBulkSelectable(row) ? '' : ' disabled'}>`
+            ? `<label class="dt-card-select-target"><input type="checkbox" class="dt-card-select" data-id="${this._escAttr(id)}" aria-label="${this._escAttr(this.t('datatable.bulk.select_row'))}"${this._bulkSelection.has(id) ? ' checked' : ''}${this._isBulkSelectable(row) ? '' : ' disabled'}></label>`
             : '';
 
         // Soft-deleted rows get the same red treatment as the desktop

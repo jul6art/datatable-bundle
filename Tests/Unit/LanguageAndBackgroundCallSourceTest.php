@@ -59,9 +59,15 @@ final class LanguageAndBackgroundCallSourceTest extends TestCase
         $css = self::file('assets/styles/datatable.css');
         $custom = self::file('assets/styles/datatable-custom.css');
 
-        self::assertMatchesRegularExpression('/@media \(pointer: coarse\), \(max-width: 1023px\) \{\s*\.dt-paging-button,\s*\.dt-prefs-btn,\s*\.action-btn \{\s*min-width: 2\.75rem;\s*min-height: 2\.75rem;/', $css);
+        // DataTables pose la largeur de ses boutons par `div.dt-container .dt-paging .dt-paging-button` (0,3,1) : une
+        // classe seule y perdait la largeur (33 px mesurés en 3.9.1). Le sélecteur de la règle tactile le dépasse.
+        self::assertMatchesRegularExpression('/@media \(pointer: coarse\), \(max-width: 1023px\) \{\s*div\.dt-container div\.dt-paging \.dt-paging-button,\s*\.dt-prefs-btn,\s*\.action-btn,\s*\.dt-mobile-filter-btn,\s*\.dt-card-select-all,\s*\.dt-card-select-target \{\s*min-width: 2\.75rem;\s*min-height: 2\.75rem;/', $css);
         self::assertStringContainsString('.select2-container--default .select2-selection--single .select2-selection__clear::before', $css);
         self::assertStringNotContainsString('h-7', $custom, 'La pagination n\'est plus réduite au téléphone.');
+        self::assertStringNotContainsString('min-w-[1.75rem] h-7', $css, 'Ni dans `datatable.css` (3.9.2).');
+
+        // La case d'une carte (20 px à l'œil) a sa zone de 44 px : un `<label>` autour, que la règle tactile agrandit.
+        self::assertStringContainsString('<label class="dt-card-select-target"><input type="checkbox" class="dt-card-select"', self::file('assets/controllers/datatable_controller.js'));
     }
 
     private static function file(string $path): string
