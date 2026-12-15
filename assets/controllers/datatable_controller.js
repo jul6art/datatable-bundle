@@ -4391,10 +4391,10 @@ export default class extends Controller {
             info: this.t('datatable.dt.info'),
             infoEmpty: this.t('datatable.dt.info_empty'),
             // The word agreed with the count (3.9): `_ENTRIES-TOTAL_` in `info` reads it — « sur 1 élément », never
-            // « 1 éléments ». 0 and 1 take the singular, the French rule; an English catalogue says « entry » for one.
+            // « 1 éléments ». Zero is `infoEmpty`'s business (3.9.1): it writes its word, singular in French and plural
+            // in English, where one rule for 0 would be wrong in one of the two.
             entries: {
                 _: this.t('datatable.dt.entries.other'),
-                0: this.t('datatable.dt.entries.one'),
                 1: this.t('datatable.dt.entries.one'),
             },
             infoFiltered: this.t('datatable.dt.info_filtered'),

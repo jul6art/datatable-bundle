@@ -884,8 +884,8 @@ and writes `_ENTRIES-TOTAL_` where its counter said « éléments »:
 datatable:
     dt:
         info: 'Affichage de _START_ à _END_ sur _TOTAL_ _ENTRIES-TOTAL_'
-        info_empty: 'Affichage de 0 à 0 sur 0 _ENTRIES-TOTAL_'
-        entries: { one: 'élément', other: 'éléments' }   # 0 and 1 take « one »
+        info_empty: 'Affichage de 0 à 0 sur 0 élément'      # zero writes its own word (3.9.1)
+        entries: { one: 'élément', other: 'éléments' }
         aria:
             orderable: ' : activer pour trier'
             orderable_reverse: ' : activer pour inverser le tri'

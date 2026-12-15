@@ -33,7 +33,7 @@ final class LanguageAndBackgroundCallSourceTest extends TestCase
     {
         $controller = self::file('assets/controllers/datatable_controller.js');
 
-        self::assertMatchesRegularExpression("/entries: \\{\\s*_: this\\.t\\('datatable\\.dt\\.entries\\.other'\\),\\s*0: this\\.t\\('datatable\\.dt\\.entries\\.one'\\),\\s*1: this\\.t\\('datatable\\.dt\\.entries\\.one'\\),\\s*\\}/", $controller);
+        self::assertMatchesRegularExpression("/entries: \\{\\s*_: this\\.t\\('datatable\\.dt\\.entries\\.other'\\),\\s*1: this\\.t\\('datatable\\.dt\\.entries\\.one'\\),\\s*\\}/", $controller, "Zéro est l'affaire d'`infoEmpty` (3.9.1).");
     }
 
     public function testTheSortHeadersAndThePaginationSpeakTheLanguageOfThePage(): void

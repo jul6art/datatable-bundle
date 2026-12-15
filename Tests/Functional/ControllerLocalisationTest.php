@@ -86,10 +86,10 @@ final class ControllerLocalisationTest extends TestCase
             implode("\n  - ", $hardcoded),
         ));
 
-        // ⚠️ Et les dix-neuf libellés doivent VRAIMENT y être : une méthode vidée passerait
+        // ⚠️ Et les dix-huit libellés doivent VRAIMENT y être : une méthode vidée passerait
         // l'assertion ci-dessus sans qu'aucun texte ne soit plus rendu. (3.9 : onze avant ; les deux clés
-        // de DataTables 1.x retirées, l'accord du mot — trois — et les clés ARIA de la version 2 — sept — ajoutés.)
-        self::assertSame(19, substr_count($body, "this.t('datatable.dt."));
+        // de DataTables 1.x retirées, l'accord du mot — deux — et les clés ARIA de la version 2 — sept — ajoutés.)
+        self::assertSame(18, substr_count($body, "this.t('datatable.dt."));
     }
 
     /**
