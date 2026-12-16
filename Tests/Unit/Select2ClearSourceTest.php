@@ -35,7 +35,7 @@ final class Select2ClearSourceTest extends TestCase
         self::assertMatchesRegularExpression(
             "/''\\s*===\\s*option\\.value/",
             self::source(),
-            'Sans placeholder explicite, le contrôleur doit le déduire de l\'option vide.',
+            "Sans placeholder explicite, le contrôleur doit le déduire de l'option vide.",
         );
     }
 

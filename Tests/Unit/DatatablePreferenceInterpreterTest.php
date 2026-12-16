@@ -256,7 +256,7 @@ final class DatatablePreferenceInterpreterTest extends TestCase
         $name = $preferences['views'][0]['name'];
 
         self::assertSame(DatatablePreferenceInterpreter::MAX_NAME_LENGTH, mb_strlen($name));
-        self::assertSame($name, mb_convert_encoding($name, 'UTF-8', 'UTF-8'), 'Le nom tronqué doit rester de l\'UTF-8 valide.');
+        self::assertSame($name, mb_convert_encoding($name, 'UTF-8', 'UTF-8'), "Le nom tronqué doit rester de l'UTF-8 valide.");
     }
 
     public function testTheCountsAreBounded(): void

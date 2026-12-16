@@ -96,13 +96,13 @@ final class CardBulkSelectionSourceTest extends TestCase
         self::assertMatchesRegularExpression(
             '/@media \(max-width: 1024px\) \{\s*\.dt-bulk-bar \{\s*@apply fixed inset-x-0 bottom-0 z-10 [^;]*bg-accent-50 dark:bg-slate-800;/',
             $css,
-            'Sous 1024 px, la barre de sélection doit être fixée au pied de l\'écran, opaque.',
+            "Sous 1024 px, la barre de sélection doit être fixée au pied de l'écran, opaque.",
         );
         self::assertMatchesRegularExpression('/\.dt-card-list\.has-bulk-bar \{\s*padding-bottom: 10rem;/', $css);
         self::assertStringContainsString(
             "this._cardContainer?.classList.toggle('has-bulk-bar', count > 0);",
             self::method('_renderBulkBar'),
-            'Les cartes doivent garder la place de la barre tant qu\'elle s\'affiche.',
+            "Les cartes doivent garder la place de la barre tant qu'elle s'affiche.",
         );
     }
 

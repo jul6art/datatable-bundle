@@ -48,12 +48,12 @@ final class FilterRowWidthSourceTest extends TestCase
         self::assertMatchesRegularExpression(
             '/table\.dataTable thead th\.dt-column--filtered \.dt-column-header \{\s*min-width: 7rem;/',
             self::file('assets/styles/datatable.css'),
-            'Une colonne filtrée n\'a plus de largeur minimale mesurable : ses filtres deviennent illisibles.',
+            "Une colonne filtrée n'a plus de largeur minimale mesurable : ses filtres deviennent illisibles.",
         );
 
         $controller = self::file('assets/controllers/datatable_controller.js');
         self::assertStringContainsString("classList.toggle('dt-column--filtered'", $controller, 'Le contrôleur ne marque plus le titre des colonnes filtrées.');
-        self::assertMatchesRegularExpression('/_markFilteredColumns\(\)[\s\S]{0,1200}responsive\??\.recalc\(\)/', $controller, 'Responsive n\'est plus recalculé une fois les colonnes filtrées marquées.');
+        self::assertMatchesRegularExpression('/_markFilteredColumns\(\)[\s\S]{0,1200}responsive\??\.recalc\(\)/', $controller, "Responsive n'est plus recalculé une fois les colonnes filtrées marquées.");
     }
 
     /**
@@ -67,7 +67,7 @@ final class FilterRowWidthSourceTest extends TestCase
 
         self::assertMatchesRegularExpression('/this\._containerObserver = new ResizeObserver\([\s\S]{0,800}responsive\?\.recalc\(\)/', $controller, 'Rien ne prévient Responsive quand la place de la table change.');
         self::assertStringContainsString('this._containerObserver.observe(this.dataTable.table().container())', $controller);
-        self::assertMatchesRegularExpression('/disconnect\(\) \{[\s\S]{0,2000}this\._containerObserver\?\.disconnect\(\)/', $controller, 'L\'observateur survit au contrôleur.');
+        self::assertMatchesRegularExpression('/disconnect\(\) \{[\s\S]{0,2000}this\._containerObserver\?\.disconnect\(\)/', $controller, "L'observateur survit au contrôleur.");
 
         // ⚠️ Building the table wraps the `<table>`, so Stimulus disconnects then reconnects the controller: the
         // reconnection must install the watchers again — the window listener died there too, before 3.7.
@@ -83,7 +83,7 @@ final class FilterRowWidthSourceTest extends TestCase
         self::assertMatchesRegularExpression(
             '/\.dt-filter-row \.select2-container--default \.select2-selection--single:not\(:has\(\.select2-selection__clear\)\) \.select2-selection__rendered \{\s*padding-right: 1\.75rem;/',
             self::file('assets/styles/select2.css'),
-            'Un filtre vide réserve encore la place d\'un bouton d\'effacement absent : son libellé se coupe.',
+            "Un filtre vide réserve encore la place d'un bouton d'effacement absent : son libellé se coupe.",
         );
     }
 

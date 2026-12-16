@@ -21,7 +21,7 @@ final class Select2NameSourceTest extends TestCase
     {
         $source = self::source('controllers/select2_controller.js');
 
-        self::assertStringContainsString('labelSelect2, liveFormParams, resolveOrderKey } from \'../select2-config\';', $source);
+        self::assertStringContainsString("labelSelect2, liveFormParams, resolveOrderKey } from '../select2-config';", $source);
         self::assertMatchesRegularExpression('/\$el\.select2\(config\);\s*labelSelect2\(this\.element\);/', $source, 'Les formulaires, la taille de page, le sélecteur groupé.');
     }
 
@@ -29,7 +29,7 @@ final class Select2NameSourceTest extends TestCase
     {
         $source = self::source('controllers/datatable_controller.js');
 
-        self::assertStringContainsString('labelSelect2, resolveOrderKey } from \'../select2-config\';', $source);
+        self::assertStringContainsString("labelSelect2, resolveOrderKey } from '../select2-config';", $source);
         self::assertSame(3, substr_count($source, 'labelSelect2(select);'), 'La ligne de filtres et les deux sortes de filtres du volet.');
         self::assertMatchesRegularExpression('/\$\(select\)\.select2\(config\);\s*labelSelect2\(select\);/', $source);
         self::assertSame(substr_count($source, '$(select).select2({') + 1, substr_count($source, 'labelSelect2(select);'), 'Un montage sans nom de plus.');
@@ -59,7 +59,7 @@ final class Select2NameSourceTest extends TestCase
         $source = self::source('services/confirm-dialog.js');
 
         self::assertStringContainsString("import { labelSelect2 } from '../select2-config.js';", $source);
-        self::assertMatchesRegularExpression('/message\.hidden = false;\s*\}\s*labelSelect2\(field\);\s*shown\.focus\?\.\(\);/', $source, 'L\'état d\'abord, puis le focus : il est annoncé en arrivant.');
+        self::assertMatchesRegularExpression('/message\.hidden = false;\s*\}\s*labelSelect2\(field\);\s*shown\.focus\?\.\(\);/', $source, "L'état d'abord, puis le focus : il est annoncé en arrivant.");
         self::assertMatchesRegularExpression('/message\.hidden = true;\s*\}\s*labelSelect2\(field\);\s*\}/', $source);
     }
 

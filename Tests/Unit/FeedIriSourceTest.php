@@ -27,7 +27,7 @@ final class FeedIriSourceTest extends TestCase
         self::assertMatchesRegularExpression(
             "/feedIri:\\s*\\{\\s*type:\\s*String,\\s*default:\\s*''\\s*\\}/",
             self::source(),
-            'La table doit accepter le préfixe d\'IRI de ses événements (`feed-iri-value`).',
+            "La table doit accepter le préfixe d'IRI de ses événements (`feed-iri-value`).",
         );
     }
 
@@ -37,7 +37,7 @@ final class FeedIriSourceTest extends TestCase
         self::assertMatchesRegularExpression(
             '/feedMatchesCollection\(this\.feedIriValue \|\| this\.apiUrlValue, payload\)/',
             self::source(),
-            'Le préfixe déclaré doit primer sur l\'adresse de la collection pour apparier un événement.',
+            "Le préfixe déclaré doit primer sur l'adresse de la collection pour apparier un événement.",
         );
     }
 

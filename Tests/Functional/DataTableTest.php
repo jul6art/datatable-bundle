@@ -161,7 +161,7 @@ final class DataTableTest extends AbstractFunctionalTestCase
 
         self::assertSame('id', $decorated[0]['data']);
         self::assertSame('organization', $decorated[1]['data']);
-        self::assertSame('name', $decorated[2]['data'], 'Les colonnes d\'origine suivent, dans l\'ordre.');
+        self::assertSame('name', $decorated[2]['data'], "Les colonnes d'origine suivent, dans l'ordre.");
     }
 
     public function testTheTenantColumnLandsFirstWhenThereIsNoIdColumn(): void
@@ -198,7 +198,7 @@ final class DataTableTest extends AbstractFunctionalTestCase
      */
     public function testTheTenantEndpointIsConfigurable(): void
     {
-        self::assertSame('', $this->admin()->tenantFilter()['url'], 'Sans endpoint configuré, une application mono-tenant n\'a rien à chercher.');
+        self::assertSame('', $this->admin()->tenantFilter()['url'], "Sans endpoint configuré, une application mono-tenant n'a rien à chercher.");
         self::assertSame('/api/workspaces', $this->admin(['tenant' => ['endpoint' => '/api/workspaces']])->tenantFilter()['url']);
     }
 

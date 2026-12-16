@@ -110,7 +110,7 @@ final class PreferenceEndpointTest extends AbstractFunctionalTestCase
         $payload = json_decode((string) $response->getContent(), true);
 
         self::assertCount(1, $payload['columns'], 'Le doublon de colonne est effondré.');
-        self::assertSame(['actifs', 'actifs-2'], array_column($payload['views'], 'id'), 'L\'id vient du nom, pas du payload.');
+        self::assertSame(['actifs', 'actifs-2'], array_column($payload['views'], 'id'), "L'id vient du nom, pas du payload.");
     }
 
     /**
@@ -264,7 +264,7 @@ final class PreferenceEndpointTest extends AbstractFunctionalTestCase
             self::assertTrue($this->routed(self::PATH, $method), $method.' doit être routé.');
         }
 
-        self::assertFalse($this->routed(self::PATH, Request::METHOD_POST), 'POST n\'est pas dans la route.');
+        self::assertFalse($this->routed(self::PATH, Request::METHOD_POST), "POST n'est pas dans la route.");
     }
 
     /**

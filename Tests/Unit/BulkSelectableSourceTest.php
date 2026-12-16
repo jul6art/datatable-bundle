@@ -23,7 +23,7 @@ final class BulkSelectableSourceTest extends TestCase
         self::assertSame(2, substr_count($source, "\${this._isBulkSelectable(row) ? '' : ' disabled'}"), 'La case du tableau ET celle de la carte demandent la règle.');
         self::assertStringContainsString("querySelectorAll('.dt-bulk-select-row:not(:disabled)')", $source, '« Tout sélectionner » cocherait une ligne inapplicable.');
         self::assertStringContainsString("querySelectorAll('.dt-card-select:not(:disabled)')", $source);
-        self::assertStringContainsString('querySelectorAll(`${row}:not(:disabled)`)', $source, 'Une case désactivée empêcherait « tout » d\'être atteint.');
+        self::assertStringContainsString('querySelectorAll(`${row}:not(:disabled)`)', $source, "Une case désactivée empêcherait « tout » d'être atteint.");
     }
 
     private static function source(): string

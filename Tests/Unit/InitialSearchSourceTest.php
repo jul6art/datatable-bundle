@@ -28,7 +28,7 @@ final class InitialSearchSourceTest extends TestCase
         self::assertMatchesRegularExpression(
             "/initialSearch:\\s*\\{\\s*type:\\s*String,\\s*default:\\s*''\\s*\\}/",
             self::source(),
-            'La table doit accepter un terme de recherche d\'ouverture (`initial-search-value`).',
+            "La table doit accepter un terme de recherche d'ouverture (`initial-search-value`).",
         );
     }
 
@@ -53,7 +53,7 @@ final class InitialSearchSourceTest extends TestCase
         self::assertMatchesRegularExpression(
             '/_restoreState\(saved,\s*openingSearch\)/',
             self::source(),
-            'Le champ de recherche doit afficher le terme d\'ouverture effectivement envoyé.',
+            "Le champ de recherche doit afficher le terme d'ouverture effectivement envoyé.",
         );
     }
 

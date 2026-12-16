@@ -25,7 +25,7 @@ final class CardDottedPathSourceTest extends TestCase
     {
         $card = self::method('_renderCard');
 
-        self::assertDoesNotMatchRegularExpression('/row\[(?:primaryCol|c)\.data\]/', $card, 'La carte lit encore `row[col.data]` : un chemin pointé n\'y rend rien.');
+        self::assertDoesNotMatchRegularExpression('/row\[(?:primaryCol|c)\.data\]/', $card, "La carte lit encore `row[col.data]` : un chemin pointé n'y rend rien.");
         self::assertMatchesRegularExpression('/this\._valueAt\(row,\s*primaryCol\.data\)/', $card);
         self::assertMatchesRegularExpression('/this\._valueAt\(row,\s*c\.data\)/', $card);
     }

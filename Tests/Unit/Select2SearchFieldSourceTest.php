@@ -57,7 +57,7 @@ final class Select2SearchFieldSourceTest extends TestCase
         self::assertMatchesRegularExpression(
             '/class="dt-bulk-bar__select"[\s\S]{0,400}data-ui--select2-minimum-results-for-search-value="8"/',
             $table,
-            'La liste des actions de masse ne cherche qu\'à partir de huit actions.',
+            "La liste des actions de masse ne cherche qu'à partir de huit actions.",
         );
     }
 

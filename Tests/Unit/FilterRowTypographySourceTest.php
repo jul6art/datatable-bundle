@@ -19,7 +19,7 @@ final class FilterRowTypographySourceTest extends TestCase
         self::assertMatchesRegularExpression(
             '/table\.dataTable thead tr\.dt-filter-row th \{\s*@apply [^;]*\bnormal-case font-normal tracking-normal\b/',
             self::file('assets/styles/datatable.css'),
-            'Les filtres de la ligne d\'en-tête s\'écrivent encore en capitales.',
+            "Les filtres de la ligne d'en-tête s'écrivent encore en capitales.",
         );
     }
 

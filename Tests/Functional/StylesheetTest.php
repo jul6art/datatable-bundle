@@ -327,7 +327,7 @@ final class StylesheetTest extends TestCase
         $js = self::readAsset('controllers/datatable_controller.js');
 
         self::assertStringContainsString('!target.isConnected', $js);
-        self::assertStringContainsString('target.closest(\'.dt-prefs\')', $js);
+        self::assertStringContainsString("target.closest('.dt-prefs')", $js);
     }
 
     /**
@@ -349,7 +349,7 @@ final class StylesheetTest extends TestCase
         // La garde vient AVANT la création du `<tr>` : la construire puis la jeter laisserait le
         // prochain remaniement la garder.
         self::assertLessThan(
-            strpos($js, 'filterRow.className = \'dt-filter-row\';'),
+            strpos($js, "filterRow.className = 'dt-filter-row';"),
             strpos($js, 'if (!allColumns.some(col => this.filtersValue.some('),
             'La garde doit précéder la création de la ligne.',
         );
@@ -531,7 +531,7 @@ final class StylesheetTest extends TestCase
         $service = self::readAsset('services/dropdown.js');
 
         self::assertStringContainsString('data-dt-dropdown-toggle', $controller, 'Le markup marque le bouton…');
-        self::assertStringContainsString('installActionsDropdown()', $controller, '…et le contrôleur doit installer l\'écouteur.');
+        self::assertStringContainsString('installActionsDropdown()', $controller, "…et le contrôleur doit installer l'écouteur.");
         self::assertStringContainsString("closest('[data-dt-dropdown-toggle]')", $service);
         self::assertStringContainsString('window._toggleDtDropdown =', $service);
         self::assertStringContainsString('_positionDtDropdown', $service);

@@ -49,7 +49,7 @@ final class LengthSelectSourceTest extends TestCase
         self::assertMatchesRegularExpression(
             "/on\\('length\\.dt',[^\\n]*trigger\\('change\\.select2'\\)/",
             self::method('_enhanceLengthSelect'),
-            'Un `length.dt` doit rafraîchir l\'affichage de Select2.',
+            "Un `length.dt` doit rafraîchir l'affichage de Select2.",
         );
     }
 

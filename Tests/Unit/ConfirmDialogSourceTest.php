@@ -22,7 +22,7 @@ final class ConfirmDialogSourceTest extends TestCase
 
         self::assertStringContainsString("import { wireConfirmDialog } from '../services/confirm-dialog.js';", $source);
         self::assertStringContainsString(' data-dialog>', $source);
-        self::assertMatchesRegularExpression('/document\.body\.appendChild\(overlay\);\s*release = wireConfirmDialog\(overlay, \{ onCancel: close \}\);/', $source, 'Dans le document d\'abord : le focus ne se pose pas hors de lui.');
+        self::assertMatchesRegularExpression('/document\.body\.appendChild\(overlay\);\s*release = wireConfirmDialog\(overlay, \{ onCancel: close \}\);/', $source, "Dans le document d'abord : le focus ne se pose pas hors de lui.");
         self::assertMatchesRegularExpression('/const close = \(\) => \{\s*release\(\);\s*overlay\.remove\(\);/', $source);
     }
 
@@ -30,7 +30,7 @@ final class ConfirmDialogSourceTest extends TestCase
     {
         $source = self::source('datatable_controller.js');
 
-        self::assertStringContainsString('markBulkInputInvalid, wireConfirmDialog } from \'../services/confirm-dialog.js\';', $source);
+        self::assertStringContainsString("markBulkInputInvalid, wireConfirmDialog } from '../services/confirm-dialog.js';", $source);
         self::assertStringContainsString('max-w-md p-6 border border-slate-200 dark:border-slate-700" data-dialog>', $source);
         self::assertStringContainsString('mb-1" data-title>', $source);
         self::assertStringContainsString('dark:text-slate-400" data-message>', $source);
@@ -44,7 +44,7 @@ final class ConfirmDialogSourceTest extends TestCase
 
         self::assertStringContainsString("panel.setAttribute('role', 'dialog');", $source);
         self::assertStringContainsString("panel.setAttribute('aria-modal', 'true');", $source);
-        self::assertStringContainsString("overlay.addEventListener('keydown', onKeydown);", $source, 'Pas sur le document : l\'Échap d\'un Select2 ouvert ferme sa liste, pas la boîte.');
+        self::assertStringContainsString("overlay.addEventListener('keydown', onKeydown);", $source, "Pas sur le document : l'Échap d'un Select2 ouvert ferme sa liste, pas la boîte.");
         self::assertStringContainsString('opener.focus();', $source);
     }
 

@@ -23,7 +23,7 @@ final class Select2LabelSourceTest extends TestCase
     {
         $source = self::source();
 
-        self::assertMatchesRegularExpression('/connect\(\)\s*\{\s*this\._guardEnclosingLabel\(\);/', $source, 'Le contrôleur ne garde plus le label qui l\'entoure : la liste native s\'ouvrira par-dessus le Select2.');
+        self::assertMatchesRegularExpression('/connect\(\)\s*\{\s*this\._guardEnclosingLabel\(\);/', $source, "Le contrôleur ne garde plus le label qui l'entoure : la liste native s'ouvrira par-dessus le Select2.");
         self::assertMatchesRegularExpression("/this\\.element\\.closest\\('label'\\)/", $source);
         self::assertMatchesRegularExpression('/labelClickOutcome\(event\.target,\s*this\.element,\s*this\.element\.nextElementSibling\)/', $source, 'La décision doit venir de labelClickOutcome(), testée sous Node.');
         self::assertMatchesRegularExpression('/event\.preventDefault\(\);/', $source, 'Sans preventDefault(), le label transmet le clic au <select> natif.');
@@ -44,6 +44,6 @@ final class Select2LabelSourceTest extends TestCase
 
         self::assertFileExists($path);
 
-        return (string) \file_get_contents($path);
+        return (string) file_get_contents($path);
     }
 }

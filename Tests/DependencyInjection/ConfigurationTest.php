@@ -89,7 +89,7 @@ final class ConfigurationTest extends TestCase
         self::assertEqualsCanonicalizing([
             'key_prefix' => null,
             'keys' => ['draft'],
-        ], $maps['quote'], 'Le nœud laisse key_prefix vide ; c\'est l\'extension qui le dérive du nom.');
+        ], $maps['quote'], "Le nœud laisse key_prefix vide ; c'est l'extension qui le dérive du nom.");
     }
 
     /**

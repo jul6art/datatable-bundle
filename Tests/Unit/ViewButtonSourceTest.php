@@ -30,7 +30,7 @@ final class ViewButtonSourceTest extends TestCase
         self::assertStringContainsString(
             "label.closest('.dt-prefs-btn')?.classList.toggle('dt-prefs-btn--on', Boolean(active));",
             $sync,
-            'Le bouton d\'une vue appliquée doit prendre la couleur sélectionnée, et la perdre avec elle.',
+            "Le bouton d'une vue appliquée doit prendre la couleur sélectionnée, et la perdre avec elle.",
         );
     }
 
@@ -44,7 +44,7 @@ final class ViewButtonSourceTest extends TestCase
             $css,
             'Une vue appliquée doit colorer le bouton comme un onglet de statut choisi.',
         );
-        self::assertGreaterThan((int) strpos($css, '.dt-prefs-btn {'), (int) strpos($css, '.dt-prefs-btn--on {'), 'La marque doit suivre la règle du bouton, sinon le gris l\'emporte.');
+        self::assertGreaterThan((int) strpos($css, '.dt-prefs-btn {'), (int) strpos($css, '.dt-prefs-btn--on {'), "La marque doit suivre la règle du bouton, sinon le gris l'emporte.");
     }
 
     private static function method(string $name, string $arguments = '()'): string

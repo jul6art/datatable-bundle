@@ -32,7 +32,7 @@ final class NodeTestCommandSourceTest extends TestCase
             }
         }
 
-        self::assertSame([], $directoryForm, 'Ces fichiers donnent `node --test Tests/js/`, qu\'un Node récent lance comme un seul fichier, en échec.');
+        self::assertSame([], $directoryForm, "Ces fichiers donnent `node --test Tests/js/`, qu'un Node récent lance comme un seul fichier, en échec.");
         self::assertGreaterThan(0, $mentions, 'Plus aucun fichier ne dit comment lancer les tests.');
     }
 }
