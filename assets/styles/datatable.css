@@ -1165,6 +1165,19 @@ table.dataTable thead th.dt-column--filtered .dt-column-header {
         margin: -0.75rem;
     }
 
+    /* 3.9.4: the mobile sheet — its close cross (32 × 32), « Reset » and « Apply » (42), its date fields (32). Its
+     * Select2 boxes are in `select2.css`. */
+    .dt-mobile-filter-close {
+        min-width: 2.75rem;
+    }
+
+    .dt-mobile-filter-close,
+    .dt-mobile-filter-reset,
+    .dt-mobile-filter-apply,
+    .dt-mobile-filter-sheet input.dt-mobile-filter-input {
+        min-height: 2.75rem;
+    }
+
     .select2-container--default .select2-selection--single .select2-selection__clear::before {
         content: '';
         position: absolute;

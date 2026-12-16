@@ -1182,6 +1182,9 @@ labelSelect2(select);
 Call it again when the field's state changes after the first draw (an error shown by the script, a help that
 appears): a description hidden to the eye (`hidden`) is left out until it is shown.
 
+The same version gives every Select2 and the mobile sheet 44 px under a finger (below `lg` or on a touch screen —
+the box, an option of the list, its search field, the sheet's buttons and date fields); the desktop does not move.
+
 Quality assurance
 -----------------
 
