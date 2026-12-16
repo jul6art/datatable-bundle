@@ -1157,6 +1157,31 @@ browser opened its native list over the Select2. `ui--select2` now cancels that 
 left to Select2, a click on the label's own text opens the Select2. Nothing to change in the markup. The decision is
 `labelClickOutcome(target, select, container)`, exported by `@jul6art/datatable-bundle/select2-config`.
 
+### A Select2 is announced by its label (since 3.9.4)
+
+Select2 hides the `<select>` from assistive technology and names the box that takes the focus by the text it shows:
+up to 3.9.3 a screen reader heard « Contract » for a « Type » field, « 25 » for the page length, « To pay » for the
+« Status » filter, and never the help, the error or the invalid state the form theme ties to the `<select>`.
+
+Every Select2 the bundle draws — `ui--select2` (forms, the page length, the bulk picker), the filter row, the mobile
+sheet — now names its box by its label, then its value (« Type Contract », « Show 25 entries », « Status To pay »),
+and carries the `<select>`'s `aria-describedby`, `aria-invalid` and `required`. The label is the `<select>`'s own
+`<label>`, else its `aria-label`, else the words of a `<label>` that wraps it. Nothing to change in the markup: a form
+field rendered with its label is announced by it. A filter is named by its placeholder; the date-range button by its
+column too, and the mobile sheet ties each label to its field.
+
+A Select2 the project initialises itself takes the same treatment, right after it is drawn:
+
+```js
+import { labelSelect2 } from '@jul6art/datatable-bundle/select2-config';
+
+$(select).select2({ /* … */ });
+labelSelect2(select);
+```
+
+Call it again when the field's state changes after the first draw (an error shown by the script, a help that
+appears): a description hidden to the eye (`hidden`) is left out until it is shown.
+
 Quality assurance
 -----------------
 

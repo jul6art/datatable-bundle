@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { ajaxQuery, labelClickOutcome, liveFormParams, resolveOrderKey } from '../select2-config';
+import { ajaxQuery, labelClickOutcome, labelSelect2, liveFormParams, resolveOrderKey } from '../select2-config';
 import { select2Language } from '../select2-language';
 
 /**
@@ -185,6 +185,7 @@ export default class extends Controller {
         }
 
         $el.select2(config);
+        labelSelect2(this.element);
 
         $el.on('select2:select select2:unselect', () => {
             this.element.dispatchEvent(new Event('change', { bubbles: true }));

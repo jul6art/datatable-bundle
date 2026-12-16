@@ -4,6 +4,7 @@
  * Kept out of the controller so they can be tested with Node alone (`node --test Tests/js/*.mjs`).
  */
 import { escapeAttr, escapeHtml } from './escape.js';
+import { labelSelect2 } from '../select2-config.js';
 
 const COLORS = {
     danger: 'text-red-600',
@@ -72,8 +73,10 @@ export function bulkInputMarkup(input, placeholder) {
 
 /**
  * Marks the picker of a bulk dialog as missing its choice — or no longer. The ring goes on what is SHOWN (Select2's
- * box, the select itself without Select2), the state on the select a screen reader reads, and the focus where the
- * choice is made.
+ * box, the select itself without Select2), the state on the select, and the focus where the choice is made.
+ *
+ * 3.9.4: the `<select>` under a Select2 is hidden from assistive technology — its state and its message only reach the
+ * box a screen reader reads through `labelSelect2()`, called again once both have changed.
  *
  * @param {HTMLSelectElement} field
  * @param {boolean} invalid
@@ -89,6 +92,7 @@ export function markBulkInputInvalid(field, invalid) {
         if (message) {
             message.hidden = false;
         }
+        labelSelect2(field);
         shown.focus?.();
 
         return;
@@ -99,6 +103,7 @@ export function markBulkInputInvalid(field, invalid) {
     if (message) {
         message.hidden = true;
     }
+    labelSelect2(field);
 }
 
 /**

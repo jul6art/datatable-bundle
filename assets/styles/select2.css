@@ -4,6 +4,12 @@
 
 /* ── Base container ──────────────────────────────────── */
 
+/* The name of a filter, inside the Select2 it names (3.9.4, `labelSelect2()` of `select2-config.js`): hidden to the
+ * eye, read by assistive technology. */
+.dt-select2-name {
+    @apply sr-only;
+}
+
 .select2-container--default .select2-selection--single {
     @apply border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-slate-100 h-[38px] transition-colors;
 }

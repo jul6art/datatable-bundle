@@ -5,7 +5,7 @@ import iriResolver from '../services/iri-resolver';
 import mercureBus from '../services/mercure-bus';
 import { getRegisteredRenderers } from '../renderers';
 import { select2Language } from '../select2-language';
-import { SEARCH_FIELD_THRESHOLD, ajaxQuery, filterSearchThreshold, resolveOrderKey } from '../select2-config';
+import { SEARCH_FIELD_THRESHOLD, ajaxQuery, filterSearchThreshold, labelSelect2, resolveOrderKey } from '../select2-config';
 import { installActionsDropdown } from '../services/dropdown';
 import { bulkInputMarkup, confirmDialogIcon, markBulkInputInvalid, wireConfirmDialog } from '../services/confirm-dialog.js';
 import { evaluateCondition } from '../services/condition';
@@ -2208,18 +2208,26 @@ export default class extends Controller {
             const field = document.createElement('div');
             field.className = 'dt-mobile-filter-field';
 
+            // 3.9.4: the label is TIED to its field — it stood beside it, read by nobody (devinthedocs, 2026-12-16). One
+            // sheet is open at a time: the param alone makes the id unique.
+            const fieldId = 'dt-sheet-' + String(config.param).replace(/[^\w-]/g, '-');
             const label = document.createElement('label');
             label.className = 'dt-mobile-filter-label';
+            label.id = fieldId + '-label';
             label.textContent = config.placeholder || config.param;
             field.appendChild(label);
 
             if (config.type === 'daterange') {
+                // Two bounds under one label: a group named by it, each bound by its own word (« From », « To »).
                 const wrapper = document.createElement('div');
                 wrapper.className = 'flex gap-2';
+                wrapper.setAttribute('role', 'group');
+                wrapper.setAttribute('aria-labelledby', label.id);
 
                 const fromInput = document.createElement('input');
                 fromInput.type = 'date';
                 fromInput.className = 'dt-mobile-filter-input flex-1';
+                fromInput.setAttribute('aria-label', this.t('datatable.daterange.from'));
                 fromInput.dataset.filterParam = config.param + '[after]';
                 fromInput.dataset.dateGranularity = config.granularity || 'date';
                 fromInput.value = this._civilDateFromIso(this._activeFilters[config.param + '[after]']);
@@ -2227,6 +2235,7 @@ export default class extends Controller {
                 const toInput = document.createElement('input');
                 toInput.type = 'date';
                 toInput.className = 'dt-mobile-filter-input flex-1';
+                toInput.setAttribute('aria-label', this.t('datatable.daterange.to'));
                 toInput.dataset.filterParam = config.param + '[before]';
                 toInput.dataset.dateGranularity = config.granularity || 'date';
                 toInput.value = this._civilDateFromIso(this._activeFilters[config.param + '[before]']);
@@ -2237,6 +2246,8 @@ export default class extends Controller {
             } else {
                 const select = document.createElement('select');
                 select.className = 'dt-mobile-filter-select';
+                select.id = fieldId;
+                label.htmlFor = fieldId;
                 select.dataset.filterParam = config.param;
                 select.dataset.filterType = config.type;
 
@@ -2371,6 +2382,7 @@ export default class extends Controller {
                 dropdownParent: sheet,
                 language: select2Language(),
             });
+            labelSelect2(select);
         });
 
         body.querySelectorAll('select[data-filter-type="api"]').forEach(select => {
@@ -2416,6 +2428,7 @@ export default class extends Controller {
                     cache: true,
                 },
             });
+            labelSelect2(select);
         });
 
         // Dependent mobile filters: when the parent changes, clear the child
@@ -2587,6 +2600,11 @@ export default class extends Controller {
         select.dataset.filterParam = config.param;
         select.dataset.filterType = config.type;
         select.className = 'dt-filter-select';
+        // 3.9.4: the filter's name, which its placeholder only shows while nothing is chosen — `labelSelect2()` gives it
+        // to the Select2 box, ahead of the value (« Status To pay », not « To pay »).
+        if (config.placeholder) {
+            select.setAttribute('aria-label', config.placeholder);
+        }
 
         if (config.type === 'api') {
             select.dataset.filterUrl = config.url;
@@ -2730,6 +2748,7 @@ export default class extends Controller {
             }
 
             $(select).select2(config);
+            labelSelect2(select);
 
             $(select).on('change', () => {
                 const param = select.dataset.filterParam;
@@ -2825,7 +2844,7 @@ export default class extends Controller {
 
         // L'addon fait partie du champ, comme l'enveloppe d'un CustomEmailType : un champ de date
         // qui ne dit pas qu'il est une date se lit comme une zone de texte. Décoratif, donc
-        // `aria-hidden` — le champ porte déjà le libellé de sa colonne.
+        // `aria-hidden` — le champ porte le libellé de sa colonne, juste après.
         const addon = document.createElement('span');
         addon.className = 'dt-filter-daterange__addon';
         addon.setAttribute('aria-hidden', 'true');
@@ -2834,6 +2853,22 @@ export default class extends Controller {
 
         const label = document.createElement('span');
         label.className = 'dt-filter-daterange__value';
+
+        // 3.9.4 : le nom du filtre, caché à l'œil, devant la plage — le bouton se lisait « Toutes les dates », sans
+        // dire de quelle colonne (devinthedocs, 2026-12-16). Le commentaire ci-dessus le promettait déjà. Par
+        // `aria-labelledby`, qui sépare les deux morceaux : lu depuis le contenu, le nom caché collait à la plage
+        // (« ÉchéanceToutes les dates »).
+        if (config.placeholder) {
+            const name = document.createElement('span');
+            name.className = 'dt-filter-daterange__name';
+            name.textContent = config.placeholder;
+            const prefix = (this.element.id || 'dt') + '-' + String(config.param).replace(/[^\w-]/g, '-');
+            name.id = prefix + '-range-name';
+            label.id = prefix + '-range-value';
+            field.setAttribute('aria-labelledby', name.id + ' ' + label.id);
+            field.appendChild(name);
+        }
+
         field.appendChild(label);
 
         const clearBtn = document.createElement('button');

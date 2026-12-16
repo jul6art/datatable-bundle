@@ -591,6 +591,12 @@ table.dataTable thead th.dt-column--filtered .dt-column-header {
     @apply truncate;
 }
 
+/* The filter's name ahead of its range (3.9.4): hidden to the eye — its column title is right above — read by assistive
+ * technology, which heard « All dates » without knowing of which column. */
+.dt-filter-daterange__name {
+    @apply sr-only;
+}
+
 /* `z-30` : au-dessus des cellules collantes de l'en-tête, sinon le popover
    passe DERRIÈRE la première ligne de données. */
 .dt-filter-daterange__popover {
