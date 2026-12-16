@@ -30,7 +30,8 @@ final class Select2TouchTargetSourceTest extends TestCase
         }
         self::assertStringContainsString('min-height: 2.75rem;', $block);
         self::assertStringNotContainsString('height: 2.75rem', str_replace('min-height: 2.75rem', '', $block), 'Jamais height : il perdrait contre les h-[…] des variantes, ou les écraserait au bureau.');
-        self::assertMatchesRegularExpression('/\.select2-container\.select2-container--default \.select2-selection--single \.select2-selection__arrow \{\s*top: 50%;\s*transform: translateY\(-50%\);/', $block, 'La flèche reste au milieu de la zone agrandie.');
+        self::assertMatchesRegularExpression('/\.select2-container\.select2-container--default \.select2-selection--single \.select2-selection__arrow \{\s*top: 0;\s*bottom: 0;\s*height: auto;\s*\}/', $block, 'La flèche couvre la zone agrandie : Select2 centre sa pointe dedans.');
+        self::assertStringNotContainsString('translateY', $block, '3.9.6 : un consommateur qui pose son propre `top` gardait le décalage (devingame, `.action-combo`).');
     }
 
     public function testTheMobileSheetReachesFortyFourPixels(): void

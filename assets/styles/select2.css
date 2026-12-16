@@ -343,8 +343,12 @@
  *
  * `min-height`, never `height`: it wins over the `h-[…]` of every variant above (`.form-field`, `.dt-filter-row`, the
  * mobile sheet) whatever their weight, and over a consumer's own. The box becomes a flex row so its text stays centred;
- * the arrow is re-centred, one class above Select2's own `top: 1px`. Below `lg` or on a touch screen only: the desktop
- * does not move. */
+ * the arrow spans the box's whole height — Select2 centres its caret inside —, one class above Select2's own
+ * `top: 1px`. Below `lg` or on a touch screen only: the desktop does not move.
+ *
+ * 3.9.6: ⚠️ not `top: 50%` + `translateY(-50%)`. A consumer that pins the arrow itself (devingame's `.action-combo`:
+ * `top: 0; height: 100%`, at the same weight, imported later) kept its `top` and took the `transform`: the arrow sat
+ * half out of the box. Stretched between `top: 0` and `bottom: 0`, it lands where such a consumer already puts it. */
 @media (pointer: coarse), (max-width: 1023px) {
     .select2-container--default .select2-selection--single,
     .select2-container--default .select2-selection--multiple,
@@ -365,7 +369,8 @@
     }
 
     .select2-container.select2-container--default .select2-selection--single .select2-selection__arrow {
-        top: 50%;
-        transform: translateY(-50%);
+        top: 0;
+        bottom: 0;
+        height: auto;
     }
 }
