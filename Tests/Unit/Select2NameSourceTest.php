@@ -48,6 +48,12 @@ final class Select2NameSourceTest extends TestCase
         self::assertStringContainsString("field.setAttribute('aria-labelledby', name.id + ' ' + label.id);", $source, 'Deux morceaux séparés : lu depuis le contenu, le nom collait à la plage.');
     }
 
+    public function testTheBulkBarNamesItsActionList(): void
+    {
+        // 3.9.5 : la liste des actions de la barre groupée se lisait « Ranger » — l'action seule, sans dire ce qu'elle est.
+        self::assertMatchesRegularExpression('/<select class="dt-bulk-bar__select"\s*aria-label="\$\{this\._escAttr\(this\.t\(\'datatable\.bulk\.choose\'\)\)\}"\s*data-bulk-select\s*data-controller="ui--select2"/', self::source('controllers/datatable_controller.js'));
+    }
+
     public function testTheBulkPickerTellsItsStateWhereTheFocusIs(): void
     {
         $source = self::source('services/confirm-dialog.js');

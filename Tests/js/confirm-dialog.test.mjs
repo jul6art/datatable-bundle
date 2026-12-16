@@ -51,6 +51,14 @@ test('the picker carries the place of its message, named by the list, and hidden
     assert.match(html, /<p id="dt-bulk-input-error" class="form-error" data-bulk-input-error hidden>Choose a place<\/p>/);
 });
 
+test('a picker without a label is named by its prompt, never by its value alone (3.9.5)', () => {
+    const unlabelled = bulkInputMarkup({ placeholder: 'Choose a <place>', options: [] }, 'Choose…');
+    const labelled = bulkInputMarkup({ label: 'Place', placeholder: 'Choose a place', options: [] }, 'Choose…');
+
+    assert.match(unlabelled, /<select id="dt-bulk-input" data-bulk-input aria-label="Choose a &lt;place&gt;"/);
+    assert.doesNotMatch(labelled, /aria-label=/, 'Its <label> names it already.');
+});
+
 test('the application may say what is missing in its own words, escaped like the rest', () => {
     const html = bulkInputMarkup({ placeholder: 'Choose a place', requiredMessage: 'Pick <b>one</b> place.', options: [] }, 'Choose…');
 

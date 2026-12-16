@@ -44,6 +44,9 @@ export function confirmDialogIcon(variant, actionIconHtml = '') {
  * gives one, its placeholder otherwise ("Choose a location" reads as the instruction it is); it waits, hidden, under
  * the list that `aria-describedby` ties it to. One dialog is open at a time, so the ids are fixed.
  *
+ * 3.9.5: without a label, the prompt names the list (`aria-label`, which `labelSelect2()` gives the Select2's box) — the
+ * box read its value alone.
+ *
  * @param {{label?: string, placeholder?: string, requiredMessage?: string, options?: Array<{value: unknown, label: unknown}>}} input
  * @param {string} placeholder  the fallback placeholder, already translated
  * @returns {string}
@@ -58,7 +61,7 @@ export function bulkInputMarkup(input, placeholder) {
     return `
             <div class="mt-4">
                 ${input.label ? `<label for="dt-bulk-input" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">${escapeHtml(input.label)}</label>` : ''}
-                <select id="dt-bulk-input" data-bulk-input class="form-control w-full" aria-describedby="dt-bulk-input-error"
+                <select id="dt-bulk-input" data-bulk-input${input.label ? '' : ` aria-label="${escapeAttr(prompt)}"`} class="form-control w-full" aria-describedby="dt-bulk-input-error"
                         data-controller="ui--select2"
                         data-ui--select2-placeholder-value="${escapeAttr(prompt)}"
                         data-ui--select2-minimum-results-for-search-value="8"

@@ -1168,7 +1168,8 @@ sheet — now names its box by its label, then its value (« Type Contract », �
 and carries the `<select>`'s `aria-describedby`, `aria-invalid` and `required`. The label is the `<select>`'s own
 `<label>`, else its `aria-label`, else the words of a `<label>` that wraps it. Nothing to change in the markup: a form
 field rendered with its label is announced by it. A filter is named by its placeholder; the date-range button by its
-column too, and the mobile sheet ties each label to its field.
+column too, and the mobile sheet ties each label to its field. Since 3.9.5 the action list of the bulk bar is named
+by `datatable.bulk.choose`, and a bulk picker without a `label` by its prompt.
 
 A Select2 the project initialises itself takes the same treatment, right after it is drawn:
 

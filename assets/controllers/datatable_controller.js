@@ -3780,11 +3780,14 @@ export default class extends Controller {
         // to switch to placeholder mode; allowClear is off because the
         // bulk bar only makes sense when an action is picked. A search
         // field from eight actions on, like the static filters of the
-        // mobile sheet: a table offers two or three (2.13.2).
+        // mobile sheet: a table offers two or three (2.13.2). Its
+        // `aria-label` names it to a screen reader, ahead of the chosen
+        // action — alone, the box read « Move » (3.9.5).
         bar.innerHTML = `
             <span class="dt-bulk-bar__count" data-bulk-count></span>
             <span class="dt-bulk-select__container">
                 <select class="dt-bulk-bar__select"
+                        aria-label="${this._escAttr(this.t('datatable.bulk.choose'))}"
                         data-bulk-select
                         data-controller="ui--select2"
                         data-ui--select2-placeholder-value="${this._escAttr(this.t('datatable.bulk.choose'))}"
