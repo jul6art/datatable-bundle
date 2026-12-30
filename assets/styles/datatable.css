@@ -1,6 +1,6 @@
 /**
  * DataTables custom styles for Jul6art backoffice
- * Compatible with DataTables v2 (dt-* class prefix + layout API)
+ * For DataTables 2.3 and 3.x (dt-* class prefix + layout API)
  */
 
 /* ── Wrapper ─────────────────────────────────────────── */
@@ -514,7 +514,7 @@ table.dataTable > tbody > tr.child ul.dtr-details > li {
 }
 
 table.dataTable > tbody > tr.child span.dtr-title {
-    @apply font-medium text-slate-700 dark:text-slate-300 inline-block min-w-[120px];
+    @apply font-medium text-slate-700 dark:text-slate-300 inline-block min-w-[120px] mr-1;
 }
 
 table.dataTable > tbody > tr.child span.dtr-data {
