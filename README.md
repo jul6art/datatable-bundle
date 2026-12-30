@@ -32,7 +32,8 @@ Suggested, and what each unlocks:
 | `jul6art/api-bundle` | no `OrSearchFilter` for the global search, no `CaseInsensitiveOrderFilter` for the sort |
 
 Front-end, in the application's own `package.json` or importmap: `datatables.net-dt` and
-`datatables.net-responsive-dt`, plus `jquery` and `select2` for the autocomplete filters.
+`datatables.net-responsive-dt`, plus `jquery` and `select2` for the autocomplete filters. DataTables 3.x with
+Responsive 4 (and RowReorder 2), or DataTables 2.3 with Responsive 3 (and RowReorder 1).
 
 Installation
 ------------

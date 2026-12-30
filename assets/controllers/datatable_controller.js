@@ -11,6 +11,7 @@ import { bulkInputMarkup, confirmDialogIcon, markBulkInputInvalid, wireConfirmDi
 import { evaluateCondition } from '../services/condition';
 import { isBulkSelectable } from '../services/bulk-selectable.js';
 import { emptyMessageKey } from '../services/empty-message.js';
+import { pageUrl } from '../services/page-url.js';
 import { feedMatchesCollection, feedTargetsRow, isOrganizationFeedTopic } from '../services/feed-topic';
 import { openPreviewSheet, closePreviewSheet } from '../services/preview-sheet';
 import { escapeHtml, escapeAttr, encodePathSegment, safeUrlPath } from '../services/escape';
@@ -35,7 +36,7 @@ import { escapeHtml, escapeAttr, encodePathSegment, safeUrlPath } from '../servi
  *
  * ## What the application has to provide
  *
- * - `window.DataTable` — DataTables 2.x with its Responsive plugin. Loaded by the application's
+ * - `window.DataTable` — DataTables 2.3 or 3.x with its Responsive plugin. Loaded by the application's
  *   entry point, not imported here, so a page with no table pays nothing for it.
  * - three sibling Stimulus controllers this one's markup names: `ui--modal` (the confirmation
  *   dialog of a per-row action), `ui--tooltip` (the label of an icon button) and `ui--select2`
@@ -1429,21 +1430,8 @@ export default class extends Controller {
         const config = {
             processing: false,
             serverSide: true,
-            ajax: {
-                url: this.apiUrlValue,
-                type: 'GET',
-                headers: this._apiHeaders(),
-                data: (d) => this.transformRequestParams(d),
-                dataSrc: (json) => this.transformResponse(json),
-                error: (xhr, error, code) => this.handleError(xhr, error, code),
-                complete: () => {
-                    this._settle();
-                    if (this._blockId) {
-                        this.unblock(this._blockId);
-                        this._blockId = null;
-                    }
-                }
-            },
+            // The request is ours, not DataTables' (3.10): see `_fetchPage()`.
+            ajax: (request, callback) => this._fetchPage(request, callback),
             columns: columns,
             pageLength: saved?.pageLength || this.pageLengthValue,
             order: this._resolveOrder(saved, rebuild ? sort : null),
@@ -1500,7 +1488,7 @@ export default class extends Controller {
         this._injectSearchIcon();
         this._enhanceLengthSelect();
         this._wireReorder();
-        // P2 (2026-05-14-4) — DataTables 2.x wraps the <table> in a
+        // P2 (2026-05-14-4) — DataTables wraps the <table> in a
         // `<div class="dt-layout-cell dt-layout-full">`. The `dt-layout-cell`
         // class makes it a flex item inside `.dt-layout-row` which centers
         // oversized children (the table itself) → the first column gets
@@ -1514,7 +1502,7 @@ export default class extends Controller {
         }
 
         // Filter row built in `initComplete` is unknown to DataTables'
-        // `aoHeader` — Responsive 3.x hides columns by writing inline
+        // own header — Responsive hides columns by writing inline
         // `display: none` on the cells it knows about (the original
         // thead row + tbody cells of that column), but it never touches
         // our `.dt-filter-row` because we append it post-init. The
@@ -2081,10 +2069,7 @@ export default class extends Controller {
         nav.querySelectorAll('.dt-status-tab').forEach(button => {
             // `document.baseURI`, not `location.origin`: the origin of a sandboxed or `srcdoc`
             // frame reads "null", and `new URL()` would throw in the middle of a draw.
-            const url = new URL(this.apiUrlValue, document.baseURI);
-            for (const [name, value] of Object.entries(base)) url.searchParams.set(name, value);
-            url.searchParams.set('page', '1');
-            url.searchParams.set('size', '1');
+            const url = pageUrl(this.apiUrlValue, { ...base, page: 1, size: 1 }, document.baseURI);
             if (button.dataset.dtTabValue) url.searchParams.set(param, button.dataset.dtTabValue);
 
             fetch(url, { headers: this._apiHeaders() })
@@ -3321,6 +3306,49 @@ export default class extends Controller {
 
     // ── Request / Response ─────────────────────────────────────
 
+    /**
+     * One page of rows, asked and read here rather than by DataTables (3.10).
+     *
+     * ⚠️ DataTables 3.1 writes its own `Accept` over the one it is given, whenever it expects JSON: API Platform then
+     * answers a bare array — no total, so an empty table, and nothing in the console. Asking for the page ourselves
+     * leaves nothing to work around, and one request at a time comes with it: a new query cancels the one before it,
+     * whose late answer used to be drawn over the right rows.
+     */
+    async _fetchPage(request, callback) {
+        const url = pageUrl(this.apiUrlValue, this.transformRequestParams(request), document.baseURI);
+        this._pageRequest?.abort();
+        const current = this._pageRequest = new AbortController();
+        let json = null;
+
+        try {
+            const response = await fetch(url, {
+                headers: { ...this._apiHeaders(), 'X-Requested-With': 'XMLHttpRequest' },
+                cache: 'no-store',
+                signal: current.signal,
+            });
+            if (!response.ok) throw new Error(`${response.status} ${response.statusText}`.trim());
+            json = await response.json();
+        } catch (error) {
+            // Cancelled by a newer query: that one draws, and lifts the loader.
+            if (current.signal.aborted) return;
+            this.handleError(error);
+        }
+
+        // Outside the `try`: an error thrown while drawing is a bug to read in the console, not a failed request.
+        try {
+            if (json) {
+                this.transformResponse(json);
+                callback(json);
+            }
+        } finally {
+            this._settle();
+            if (this._blockId) {
+                this.unblock(this._blockId);
+                this._blockId = null;
+            }
+        }
+    }
+
     transformRequestParams(d) {
         const params = {
             page: Math.floor(d.start / d.length) + 1,
@@ -3381,8 +3409,8 @@ export default class extends Controller {
         return data;
     }
 
-    handleError(xhr, error, code) {
-        console.error('[DataTable] AJAX error:', error, code, xhr);
+    handleError(error) {
+        console.error('[DataTable] The rows could not be loaded:', error);
         document.dispatchEvent(new CustomEvent('ui:toast', {
             detail: { message: this.t('datatable.error.loading'), type: 'error' }
         }));

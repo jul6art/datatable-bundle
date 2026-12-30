@@ -26,11 +26,11 @@ final class StatusTabsSourceTest extends TestCase
         $js = self::read('controllers/datatable_controller.js');
 
         self::assertStringContainsString("!['page', 'size', param].includes(key) && !key.startsWith('order[')", $js);
-        self::assertStringContainsString("url.searchParams.set('size', '1');", $js, 'One row per tab: the count is read from the total.');
+        self::assertStringContainsString('{ ...base, page: 1, size: 1 }', $js, 'One row per tab: the count is read from the total.');
         self::assertStringContainsString('if (key === this._tabCountsKey) return;', $js, 'A page turn or a sort costs no count request.');
         self::assertMatchesRegularExpression('/this\._tabCountsKey = null;\s+this\._refreshStatusTabCounts\(\);\s+\}/', $js, 'The tabs are born after the first draw: they count at birth, or not before the next draw.');
         self::assertStringContainsString('sequence !== this._tabCountsSequence', $js, 'A late answer of an older query must not overwrite a newer count.');
-        self::assertStringContainsString('new URL(this.apiUrlValue, document.baseURI)', $js, 'A frame whose origin reads "null" must not throw in the middle of a draw.');
+        self::assertSame(2, substr_count($js, 'document.baseURI);'), 'The rows and the counts: a frame whose origin reads "null" must not throw in the middle of a draw.');
     }
 
     /** The status lives in its tabs: a select for it in the header or the mobile sheet would be a second control for one filter. */
