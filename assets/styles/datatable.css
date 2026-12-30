@@ -35,11 +35,11 @@
  *   of 1.4 s, and its three dots run it 0.32 s, 0.16 s and 0 s ahead. Folding the three phases
  *   into one timeline gives the keyframes below, piecewise linear like the original, hence
  *   `linear`: an easing on ten combined stops would make every dot pause at each of them.
- * - `[class~="panel"]`, never `.panel`: admin-bundle writes `.form-panel { @apply panel; }`, and
- *   Tailwind's `@apply` clones EVERY rule whose selector names the class — the fallback below came
- *   out a second time as `:not(.form-panel table)`, true of any table inside a plain `.panel`, and
- *   drew a second set of dots on the table under the panel's. The attribute form has the same
- *   specificity and is invisible to `@apply`.
+ * - `[class~="panel"]`, never `.panel`: an application on Tailwind 3 may write
+ *   `.its-box { @apply panel; }`, and that version's `@apply` clones EVERY rule whose selector
+ *   names the class — the fallback below came out a second time as `:not(.form-panel table)`,
+ *   true of any table inside a plain `.panel`, and drew a second set of dots on the table under
+ *   the panel's. The attribute form has the same specificity and is invisible to `@apply`.
  * - `11rem` is the height of the panel DataTables builds before its rows arrive (toolbar, header,
  *   filter row, "loading" row): the loader stands where the table will, and the page does not
  *   jump when it does.
@@ -226,7 +226,13 @@ table.dataTable thead th.dt-orderable-desc::after {
     content: var(--fa);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    @apply absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-600 text-[10px];
+    @apply absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 text-[10px];
+}
+
+/* A rule of its own: under Tailwind 4, `@apply dark:...` in a rule that ends in a pseudo-element is dropped. */
+.dark table.dataTable thead th.dt-orderable-asc::after,
+.dark table.dataTable thead th.dt-orderable-desc::after {
+    @apply text-slate-600;
 }
 
 table.dataTable thead th.dt-ordering-asc::after {
@@ -887,11 +893,15 @@ table.dataTable thead th.dt-column--filtered .dt-column-header {
 }
 
 .dt-mobile-filter-body {
-    @apply px-5 py-4 overflow-y-auto flex-1 space-y-4;
+    @apply px-5 py-4 overflow-y-auto flex-1;
 }
 
-.dt-mobile-filter-field {
-    @apply space-y-1.5;
+.dt-mobile-filter-body > :not([hidden]) ~ :not([hidden]) {
+    margin-block: 1rem 0;
+}
+
+.dt-mobile-filter-field > :not([hidden]) ~ :not([hidden]) {
+    margin-block: 0.375rem 0;
 }
 
 .dt-mobile-filter-label {

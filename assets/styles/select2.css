@@ -185,15 +185,15 @@
 }
 
 .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
-    @apply bg-accent-50 dark:bg-accent-900/30 text-accent-700 dark:text-accent-300 !important;
+    @apply !bg-accent-50 dark:!bg-accent-900/30 !text-accent-700 dark:!text-accent-300;
 }
 
 .select2-container--default .select2-results__option--selected {
-    @apply bg-accent-100 dark:bg-accent-900/40 text-accent-800 dark:text-accent-200 font-medium !important;
+    @apply !bg-accent-100 dark:!bg-accent-900/40 !text-accent-800 dark:!text-accent-200 !font-medium;
 }
 
 .select2-container--default .select2-results__option[aria-selected=true] {
-    @apply bg-accent-100 dark:bg-accent-900/40 text-accent-800 dark:text-accent-200 !important;
+    @apply !bg-accent-100 dark:!bg-accent-900/40 !text-accent-800 dark:!text-accent-200;
 }
 
 .select2-results__option--disabled {

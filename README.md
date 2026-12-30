@@ -255,9 +255,15 @@ And the stylesheets, which use Tailwind's `@apply`:
 @import '@jul6art/datatable-bundle/styles/blockui.css';
 ```
 
-> ⚠️ **Add the bundle's `assets/` to Tailwind's `content`.** A class used only in this bundle's
-> JavaScript is otherwise purged from the production stylesheet — and only from the production one,
-> which is the worst place to find out.
+> ⚠️ **Add the bundle's `assets/` to the files Tailwind scans** (`@source` in the stylesheet, `content`
+> in the configuration under Tailwind 3). A class used only in this bundle's JavaScript is otherwise
+> purged from the production stylesheet — and only from the production one, which is the worst place
+> to find out.
+>
+> Import them **before** the utilities, without `layer()`: outside a cascade layer, the order of the
+> imports decides, and the plain stylesheets of Select2 and DataTables (imported before these) stay
+> under them. The tokens these files need under Tailwind 4 (`accent-*`, `dark:`) come from
+> admin-bundle's `styles/theme.css`; its README gives the whole entry file.
 
 ### 4. Register the badge renderers of your own domain
 
